@@ -524,6 +524,7 @@
   }
 
   function setupStaffUI(res) {
+    renderBranchNotices(res.notices);
     const inDone = res.todaySelfie && res.todaySelfie.uploaded;
     const outDone = res.todayCheckout && res.todayCheckout.uploaded;
     const hr = new Date().getHours();
@@ -711,9 +712,13 @@
         ? Object.keys(woByBr).map(br => `<div>• <b>${br} (Week Off):</b> ${woByBr[br].join(', ')}</div>`).join('')
         : `<div>कोणाचाही Week Off नाही.</div>`;
 
-      const absHtml = (c.absentStaff || []).length
-        ? `<div style="margin-top:4px;"><b>सुट्टीवर / Absent:</b> ${c.absentStaff.map(a => `${a.name} (${a.branch}${a.category ? ' - ' + a.category : ''})`).join(', ')}</div>`
+           const absHtml = (c.absentStaff || []).length
+        ? `<div style="margin-top:6px; padding:8px; background:#fee2e2; color:#991b1b; border-radius:8px; font-weight:700;">
+            ⚠️ या दिवशी <b>${c.absentStaff.map(a => `${a.name} (${a.branch}${a.category ? ' - ' + a.category : ''})`).join(', ')}</b> यांची leave approved आहे.<br>
+            तुम्ही वेगळा दिवस निवडा किंवा खूप important असेल तर request पाठवून HR ला कॉल करा.
+          </div>`
         : '';
+
 
       const clashHtml = (c.catClash || []).length
         ? `<div style="margin-top:6px; padding:8px; background:#fee2e2; color:#991b1b; border-radius:8px; font-weight:700;">
@@ -784,7 +789,15 @@
   async function submitPhotoPerm() { const w=document.getElementById('permWitness').value.split('|'); const r = await apiCall({ action:'submitPhotoPerm', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, date:document.getElementById('permDate').value, witnessEmpId:w[0], witnessName:w[1], reason:document.getElementById('permReason').value }, 'पाठवत आहे...'); alert(r.message); initAfterLogin(true); }
   async function submitGrievance() { const r = await apiCall({ action:'submitGrievance', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, subject:document.getElementById('grievSub').value, message:document.getElementById('grievMsg').value }, 'पाठवत आहे...'); alert(r.message); initAfterLogin(true); }
   async function saveProfile() { const r = await apiCall({ action:'updateProfile', empId:currentUser.empId, newPin:document.getElementById('profNewPin').value, dob:document.getElementById('profDob').value }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
-  async function actLeave(reqId, role, decision) { const r = await apiCall({ action:'processLeave', reqId, role, decision }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
+    async function actLeave(reqId, role, decision) {
+    const r = await apiCall({ action:'processLeave', reqId, role, decision }, 'सेव्ह होत आहे...');
+    alert(r.message);
+    if (r.openWA && r.waText) {
+      window.open('https://wa.me/?text=' + encodeURIComponent(r.waText), '_blank');
+    }
+    initAfterLogin(true);
+  }
+
   async function actPerm(id, decision) { const r = await apiCall({ action:'processPhotoPerm', permId:id, decision }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
   async function actEarly(id, decision) { const r = await apiCall({ action:'processEarlyOut', eId:id, decision }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
 </script>
