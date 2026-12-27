@@ -239,6 +239,13 @@
     </div>
   </div>
 
+  <div id="stTabDuties" class="hidden">
+    <div class="card">
+      <h3>माझ्या Backup ड्युटी (कोणाच्या जागी यायचे आहे)</h3>
+      <div id="myBackupDutiesList"></div>
+    </div>
+  </div>
+
   <div id="stTabGriev" class="hidden">
     <div class="card"><h3>Grievance</h3><input type="text" id="grievSub" placeholder="विषय" style="margin-bottom:8px;"><input type="text" id="grievMsg" placeholder="अडचण" style="margin-bottom:10px;"><button type="button" style="width:100%;" onclick="submitGrievance()">पाठवा</button></div>
     <div class="card" id="staffGrievList"></div>
@@ -257,6 +264,7 @@
     <button type="button" class="nav-btn active" data-tab="stTabHome" onclick="showStaffTab('stTabHome',this)">🏠<span>होम</span></button>
     <button type="button" class="nav-btn" data-tab="stTabLeave" onclick="showStaffTab('stTabLeave',this)">📅<span>सुट्टी</span></button>
     <button type="button" class="nav-btn" data-tab="stTabReport" onclick="showStaffTab('stTabReport',this)">📊<span>रिपोर्ट</span></button>
+    <button type="button" class="nav-btn" data-tab="stTabDuties" onclick="showStaffTab('stTabDuties',this)">🔁<span>कव्हर</span></button>
     <button type="button" class="nav-btn" data-tab="stTabGriev" onclick="showStaffTab('stTabGriev',this)">💬<span>तक्रार</span></button>
     <button type="button" class="nav-btn" data-tab="stTabProfile" onclick="showStaffTab('stTabProfile',this)">👤<span>Profile</span></button>
   </div>
@@ -375,7 +383,7 @@
     document.getElementById('chipRole').innerText = getRoleBadgeText(currentUser);
   }
 
-  function showStaffTab(id, btn) { ['stTabHome','stTabLeave','stTabReport','stTabGriev','stTabProfile'].forEach(t=>document.getElementById(t).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); document.querySelectorAll('#staffView .nav-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); localStorage.setItem('gs_tab_Staff',id); }
+  function showStaffTab(id, btn) { ['stTabHome','stTabLeave','stTabReport','stTabDuties','stTabGriev','stTabProfile'].forEach(t=>document.getElementById(t).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); document.querySelectorAll('#staffView .nav-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); localStorage.setItem('gs_tab_Staff',id); }
   function showMgrTab(id, btn) { ['mgrTabBoard','mgrTabPhotos','mgrTabApprovals','mgrTabFine'].forEach(t=>document.getElementById(t).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); document.querySelectorAll('#managerView .nav-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); localStorage.setItem('gs_tab_Manager',id); }
   function showAdminTab(id, btn) { ['adTabGrid','adTabPhotos','adTabLeaves','adTabEmp'].forEach(t=>document.getElementById(t).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); document.querySelectorAll('#adminView .nav-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); localStorage.setItem('gs_tab_Admin',id); }
 
@@ -587,6 +595,18 @@
       document.getElementById('staffApprovalsForMe').classList.add('hidden');
     }
 
+    const myDuties = (res.leaves || []).filter(l => l.coverEmpId === currentUser.empId && !String(l.finalStatus || '').includes('Rejected'));
+    document.getElementById('myBackupDutiesList').innerHTML = myDuties.length
+      ? myDuties.map(l => {
+          const stClass = l.coverStatus === 'Yes' ? 'badge-green' : (l.coverStatus === 'No' ? 'badge-red' : 'badge-yellow');
+          const stTxt = l.coverStatus === 'Yes' ? 'मी होकार दिला' : (l.coverStatus === 'No' ? 'मी नकार दिला' : 'Pending');
+          return `<div class="appr-card">
+            <div class="appr-head"><span>📅 ${l.fromDate}${l.toDate && l.toDate !== l.fromDate ? ' ते ' + l.toDate : ''}</span><span class="badge ${stClass}">${stTxt}</span></div>
+            <div class="appr-meta">कोणाच्या जागी: <b>${l.name}</b><br>ब्रांच: <b>${l.branch}</b><br>कारण: ${l.reason}<br>Leave स्टेटस: <b>${l.finalStatus}</b></div>
+          </div>`;
+        }).join('')
+      : '<small style="color:#64748b;">सध्या तुमच्यावर कोणतीही Backup / Cover ड्युटी नाही.</small>';
+
     if (res.monthData?.rows?.length) {
       const r = res.monthData.rows[0];
       document.getElementById('staffSummary').innerHTML = `<b>Present:</b> ${r.present} | <b>Absent:</b> ${r.absent} | <b style="color:#dc2626;">दंड:</b> ₹${r.totalFine}`;
@@ -765,7 +785,12 @@
 
     document.getElementById('coverStaffSelect').innerHTML =
       `<option value="None|None">-- कोणीही नाही (थेट पाठवा) --</option>` +
-      opts.map(o => `<option value="${o.empId}|${o.name}">${o.name} (${o.branch}${o.category ? ' - ' + o.category : ''})</option>`).join('');
+      opts.map(o => {
+        if (o.bookedBy) {
+          return `<option value="" disabled>🔒 ${o.name} (${o.branch}) — Already ${o.bookedStatus} (${o.bookedBy})</option>`;
+        }
+        return `<option value="${o.empId}|${o.name}">${o.name} (${o.branch}${o.category ? ' - ' + o.category : ''})</option>`;
+      }).join('');
 
     document.getElementById('conflictModal').classList.remove('hidden');
   }
@@ -797,9 +822,12 @@
       const baseUrl = window.location.origin + window.location.pathname;
       const hasCover = cov[0] && cov[0] !== 'None';
       if (hasCover) {
+        const covEmp = (allEmployeesList || []).find(e => e.empId === cov[0]);
+        let mob = (covEmp && covEmp.mobile) ? String(covEmp.mobile).replace(/\D/g, '') : '';
+        if (mob.length === 10) mob = '91' + mob;
         const appLink = `${baseUrl}?tab=stTabHome`;
         const waText = `*सुट्टी कव्हर विनंती (Backup Request)*\n${currentUser.name} ला दि. ${f}${t !== f ? ' ते ' + t : ''} रोजी सुट्टी पाहिजे आहे.\nकारण: ${reason}\n\nत्याच्या जागी तुम्हाला यायला सांगितले आहे. कृपया खालील लिंकवरून 'हो' किंवा 'नाही' कळवा:\n${appLink}`;
-        window.open('https://wa.me/?text=' + encodeURIComponent(waText), '_blank');
+        window.open(`https://wa.me/${mob}?text=` + encodeURIComponent(waText), '_blank');
       } else {
         const appLink = `${baseUrl}?tab=mgrTabApprovals`;
         const waText = `*नवीन सुट्टीची विनंती (Leave Request)*\nनाव: ${currentUser.name} (${currentUser.branch})\nतारीख: ${f}${t !== f ? ' ते ' + t : ''}\nकारण: ${reason}\n\nमंजुरीसाठी येथे क्लिक करा:\n${appLink}`;
