@@ -371,6 +371,47 @@
     if (u.role === 'Admin') return 'Admin';
     return u.category ? `Salesman ${u.category}` : 'Staff';
   }
+    function getMoonEmojiByPhase() {
+    const knownNewMoon = new Date('2026-12-09T00:52:00Z').getTime();
+    const synodicMonth = 29.53058867 * 86400000;
+    const phase = (((Date.now() - knownNewMoon) % synodicMonth) + synodicMonth) % synodicMonth / synodicMonth;
+    if (phase < 0.0625 || phase >= 0.9375) return '🌑';
+    if (phase < 0.1875) return '🌒';
+    if (phase < 0.3125) return '🌓';
+    if (phase < 0.4375) return '🌔';
+    if (phase < 0.5625) return '🌕';
+    if (phase < 0.6875) return '🌖';
+    if (phase < 0.8125) return '🌗';
+    return '🌘';
+  }
+
+  async function updateDynamicSkyIcon() {
+    const iconEl = document.getElementById('greetIcon');
+    if (!iconEl) return;
+    const hr = new Date().getHours();
+
+    if (hr < 6 || hr >= 18) {
+      iconEl.innerText = getMoonEmojiByPhase();
+      return;
+    }
+
+    const lat = (currentUser && currentUser.branch === 'Tembhurni') ? 18.0270 : 18.0815;
+    const lng = (currentUser && currentUser.branch === 'Tembhurni') ? 75.1880 : 75.4325;
+    iconEl.innerText = '☀️';
+
+    try {
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=weather_code`);
+      const data = await res.json();
+      const code = data?.current?.weather_code;
+      if (code === 0) iconEl.innerText = '☀️';
+      else if (code === 1 || code === 2) iconEl.innerText = '⛅';
+      else if (code === 3) iconEl.innerText = '☁️';
+      else if (code === 45 || code === 48) iconEl.innerText = '🌫️';
+      else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) iconEl.innerText = '🌧️';
+      else if (code >= 95) iconEl.innerText = '⛈️';
+    } catch (e) {}
+  }
+
   function updateGreetingHeader() {
     if (!currentUser) return;
     const hr = new Date().getHours();
@@ -381,7 +422,9 @@
     document.getElementById('userChip').classList.remove('hidden');
     document.getElementById('chipDot').innerText = String(currentUser.name || 'GS').slice(0,2).toUpperCase();
     document.getElementById('chipRole').innerText = getRoleBadgeText(currentUser);
+    updateDynamicSkyIcon();
   }
+
 
   function showStaffTab(id, btn) { ['stTabHome','stTabLeave','stTabReport','stTabDuties','stTabGriev','stTabProfile'].forEach(t=>document.getElementById(t).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); document.querySelectorAll('#staffView .nav-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); localStorage.setItem('gs_tab_Staff',id); }
   function showMgrTab(id, btn) { ['mgrTabBoard','mgrTabPhotos','mgrTabApprovals','mgrTabFine'].forEach(t=>document.getElementById(t).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); document.querySelectorAll('#managerView .nav-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); localStorage.setItem('gs_tab_Manager',id); }
@@ -617,10 +660,17 @@
       for (let i = 0; i < firstDay; i++) ch += `<div></div>`;
       for (let d = 1; d <= res.monthData.daysInMonth; d++) {
         const dIso = `${res.monthData.month}-${String(d).padStart(2,'0')}`;
+        const isFuture = dIso > isoDate;
         const c = r.days[d] || '';
         const cls = c === '1' ? 'cal-green' : (c === '50'||c==='70'||c==='100' ? 'cal-yellow' : (c==='W' ? 'cal-blue' : (c==='0'||c==='200' ? 'cal-red' : '')));
-        ch += `<div class="cal-day ${cls} ${dIso===isoDate?'cal-today':''}" onclick="openDayLog(${d},'${dIso}')">${d}</div>`;
+        if (isFuture) {
+          ch += `<div class="cal-day" style="opacity:0.4; cursor:not-allowed; background:#f1f5f9;">${d}</div>`;
+        } else {
+          ch += `<div class="cal-day ${cls} ${dIso===isoDate?'cal-today':''}" onclick="openDayLog(${d},'${dIso}')">${d}</div>`;
+        }
       }
+
+      
       document.getElementById('staffCalGrid').innerHTML = ch;
     }
 
