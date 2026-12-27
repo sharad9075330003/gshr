@@ -2,7 +2,6 @@
 <html lang="mr">
 <head>
   <link rel="manifest" href="manifest.json">
-
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Gajanan Sales - HR & Attendance</title>
@@ -322,7 +321,7 @@
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbywZORtfUmTMgeomMmRM0f5ml5BchTwIwvx4dNvC2B5mU9iZ28CD7jdNk45CkIU0X6S/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbwbqLECYKCnr6_lHZqneC9tr27L5Tgd1M4-eKHAds_LZPrixSnX01xleyaZeTkRWbJi/exec";
   let currentUser = null, cache = null, allEmployeesList = [], cameraClick = null, currentSelfieType = 'IN', branchGpsMap = {};
   const isoDate = new Date().toISOString().split('T')[0];
   const yesterdayIso = new Date(Date.now() - 86400000).toISOString().split('T')[0];
@@ -414,14 +413,14 @@
       renderMgrWeekOffs(res.pendingWeekOffs);
       renderManagerApprovals(res);
       document.getElementById('mgrFineSum').innerHTML = (res.monthData?.rows||[]).filter(r=>r.totalFine>0).map(r=>`<div style="padding:6px;"><b>${r.name}:</b> ₹${r.totalFine}</div>`).join('') || 'दंड नाही.';
-            const urlTab = new URLSearchParams(window.location.search).get('tab');
+      const urlTab = new URLSearchParams(window.location.search).get('tab');
       const t = urlTab || localStorage.getItem('gs_tab_Manager') || 'mgrTabBoard';
       showMgrTab(t, document.querySelector(`#managerView .nav-btn[data-tab="${t}"]`));
-
     } else {
       document.getElementById('staffView').classList.remove('hidden');
       setupStaffUI(res);
-      const t = localStorage.getItem('gs_tab_Staff') || 'stTabHome';
+      const urlTab = new URLSearchParams(window.location.search).get('tab');
+      const t = urlTab || localStorage.getItem('gs_tab_Staff') || 'stTabHome';
       showStaffTab(t, document.querySelector(`#staffView .nav-btn[data-tab="${t}"]`));
     }
   }
@@ -515,12 +514,28 @@
       ${eo.status==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actEarly('${eo.eId}','Approved')">Approve</button><button type="button" class="danger" onclick="actEarly('${eo.eId}','Rejected')">Reject</button></div>` : ''}</div>`).join('') || 'विनंती नाही.';
     document.getElementById('mgrLeaveList').innerHTML = (res.leaves || []).map(l => `
       <div class="appr-card"><div class="appr-head"><span>${l.name}</span><span class="badge badge-yellow">${l.managerStatus}</span></div>
-      <div class="appr-meta">${l.fromDate} • ${l.reason}${l.swapWorkDates ? `<br>Swap WO: ${l.swapWorkDates}` : ''}</div>
+      <div class="appr-meta">${l.fromDate} • ${l.reason}${l.swapWorkDates ? `<br>Swap WO: ${l.swapWorkDates}` : ''}${l.coverStaff && l.coverStaff !== 'None' ? `<br>Backup: ${l.coverStaff} (${l.coverStatus})` : ''}</div>
       ${l.managerStatus==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actLeave('${l.reqId}','Manager','Approved')">Approve</button><button type="button" class="danger" onclick="actLeave('${l.reqId}','Manager','Rejected')">Reject</button></div>` : ''}</div>`).join('') || 'विनंती नाही.';
     document.getElementById('mgrPermList').innerHTML = (res.perms || []).map(p => `
       <div class="appr-card"><div class="appr-head"><span>${p.name}</span><span class="badge badge-yellow">${p.status}</span></div>
       <div class="appr-meta">${p.date} • Witness: ${p.witnessName} (Yes)</div>
       ${p.status==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actPerm('${p.permId}','Approved')">Approve</button><button type="button" class="danger" onclick="actPerm('${p.permId}','Rejected')">Reject</button></div>` : ''}</div>`).join('') || 'विनंती नाही.';
+  }
+
+  function renderBranchNotices(notices) {
+    const nb = document.getElementById('noticeCard');
+    const keys = Object.keys(notices || {});
+    if (!keys.length) { nb.classList.add('hidden'); return; }
+    nb.classList.remove('hidden');
+    nb.innerHTML = keys.map(br => `
+      <div class="board-branch-card" style="margin-bottom:8px;">
+        <div class="board-branch-hdr" style="background:linear-gradient(90deg,#e11d48,#fb7185);padding:6px 12px;font-size:12px;">📍 ${br}</div>
+        ${notices[br].map(n => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-top:1px solid #ffe4e6;font-size:12px;">
+            <div><b>${n.name}</b><br><small style="color:#64748b;">${n.tag} ${n.date}${n.note ? ' • ' + n.note : ''}</small></div>
+            <span class="badge ${n.type==='Leave'?'badge-red':'badge-yellow'}">${n.type}</span>
+          </div>`).join('')}
+      </div>`).join('');
   }
 
   function setupStaffUI(res) {
@@ -554,6 +569,23 @@
     document.getElementById('permWitness').innerHTML = peers.map(e => `<option value="${e.empId}|${e.name}">${e.name}</option>`).join('');
     document.getElementById('profDob').value = currentUser.dob || '';
     document.getElementById('profInfo').innerHTML = `<h3>${currentUser.name}</h3><p style="font-size:12px;color:#64748b;">Employee ID: <b>${currentUser.empId}</b><br>Role: <b>${getRoleBadgeText(currentUser)}</b> | Branch: <b>${currentUser.branch}</b></p>`;
+
+    // Backup Staff साठी आलेल्या Leave Cover विनंत्या
+    const incL = (res.leaves || []).filter(l => l.coverEmpId === currentUser.empId && l.coverStatus === 'Pending');
+    if (incL.length) {
+      document.getElementById('staffApprovalsForMe').classList.remove('hidden');
+      document.getElementById('incomingList').innerHTML = incL.map(l => `
+        <div class="appr-card" id="tile_${l.reqId}">
+          <div class="appr-head"><span>${l.name} (${l.branch})</span><span class="badge badge-yellow">Backup Request</span></div>
+          <div class="appr-meta">${l.name} ला दि. <b>${l.fromDate}</b> रोजी सुट्टी पाहिजे आहे आणि त्याच्या जागी तुम्हाला यायला सांगितले आहे.<br>कारण: ${l.reason}</div>
+          <div class="appr-actions">
+            <button type="button" class="ok" onclick="replyCover(this,'${l.reqId}','Yes','${l.name}','${l.fromDate}','${l.branch}')">हो, मी येईन</button>
+            <button type="button" class="danger" onclick="replyCover(this,'${l.reqId}','No','${l.name}','${l.fromDate}','${l.branch}')">नाही</button>
+          </div>
+        </div>`).join('');
+    } else {
+      document.getElementById('staffApprovalsForMe').classList.add('hidden');
+    }
 
     if (res.monthData?.rows?.length) {
       const r = res.monthData.rows[0];
@@ -657,7 +689,6 @@
     document.getElementById('leaveSubmitBtn').disabled = false;
   }
 
-  
   function validateToDate() { const f=document.getElementById('reqFromDate'), t=document.getElementById('reqToDate'); if(t.value<f.value) t.value=f.value; }
 
   function toggleNext3WeekOffs() {
@@ -712,13 +743,12 @@
         ? Object.keys(woByBr).map(br => `<div>• <b>${br} (Week Off):</b> ${woByBr[br].join(', ')}</div>`).join('')
         : `<div>कोणाचाही Week Off नाही.</div>`;
 
-           const absHtml = (c.absentStaff || []).length
+      const absHtml = (c.absentStaff || []).length
         ? `<div style="margin-top:6px; padding:8px; background:#fee2e2; color:#991b1b; border-radius:8px; font-weight:700;">
             ⚠️ या दिवशी <b>${c.absentStaff.map(a => `${a.name} (${a.branch}${a.category ? ' - ' + a.category : ''})`).join(', ')}</b> यांची leave approved आहे.<br>
             तुम्ही वेगळा दिवस निवडा किंवा खूप important असेल तर request पाठवून HR ला कॉल करा.
           </div>`
         : '';
-
 
       const clashHtml = (c.catClash || []).length
         ? `<div style="margin-top:6px; padding:8px; background:#fee2e2; color:#991b1b; border-radius:8px; font-weight:700;">
@@ -733,15 +763,14 @@
       </div>`;
     }).join('');
 
-        document.getElementById('coverStaffSelect').innerHTML =
-      `<option value="None|None">--Select --</option>` +
+    document.getElementById('coverStaffSelect').innerHTML =
+      `<option value="None|None">-- कोणीही नाही (थेट पाठवा) --</option>` +
       opts.map(o => `<option value="${o.empId}|${o.name}">${o.name} (${o.branch}${o.category ? ' - ' + o.category : ''})</option>`).join('');
-
 
     document.getElementById('conflictModal').classList.remove('hidden');
   }
 
-    async function confirmLeaveSubmit() {
+  async function confirmLeaveSubmit() {
     const cov = (document.getElementById('coverStaffSelect').value||'None|None').split('|');
     const swapDates = Array.from(document.querySelectorAll('input[name="swapChk"]:checked')).map(c => c.value);
     const f = document.getElementById('reqFromDate').value;
@@ -766,10 +795,34 @@
     alert(r.message);
     if (r.success) {
       const baseUrl = window.location.origin + window.location.pathname;
+      const hasCover = cov[0] && cov[0] !== 'None';
+      if (hasCover) {
+        const appLink = `${baseUrl}?tab=stTabHome`;
+        const waText = `*सुट्टी कव्हर विनंती (Backup Request)*\n${currentUser.name} ला दि. ${f}${t !== f ? ' ते ' + t : ''} रोजी सुट्टी पाहिजे आहे.\nकारण: ${reason}\n\nत्याच्या जागी तुम्हाला यायला सांगितले आहे. कृपया खालील लिंकवरून 'हो' किंवा 'नाही' कळवा:\n${appLink}`;
+        window.open('https://wa.me/?text=' + encodeURIComponent(waText), '_blank');
+      } else {
+        const appLink = `${baseUrl}?tab=mgrTabApprovals`;
+        const waText = `*नवीन सुट्टीची विनंती (Leave Request)*\nनाव: ${currentUser.name} (${currentUser.branch})\nतारीख: ${f}${t !== f ? ' ते ' + t : ''}\nकारण: ${reason}\n\nमंजुरीसाठी येथे क्लिक करा:\n${appLink}`;
+        window.open('https://wa.me/918087553421?text=' + encodeURIComponent(waText), '_blank');
+      }
+    }
+    initAfterLogin(true);
+  }
+
+  async function replyCover(btn, reqId, reply, reqName, fDate, reqBranch) {
+    btn.parentElement.querySelectorAll('button').forEach(b => b.disabled = true);
+    const r = await apiCall({ action:'coverReplyLeave', reqId, reply }, 'उत्तर सेव्ह होत आहे...');
+    alert(r.message);
+    if (r.success) {
+      const baseUrl = window.location.origin + window.location.pathname;
       const appLink = `${baseUrl}?tab=mgrTabApprovals`;
-      const waText = `*नवीन सुट्टीची विनंती (Leave Request)*\nनाव: ${currentUser.name} (${currentUser.branch})\nतारीख: ${f}${t !== f ? ' ते ' + t : ''}\nकारण: ${reason}\n\nमंजुरीसाठी येथे क्लिक करा:\n${appLink}`;
+      const statusTxt = reply === 'Yes'
+        ? `मी यायला *तयार आहे (Approve)* ✅`
+        : `मी येऊ शकत *नाही (Reject)* ❌`;
+      const waText = `*सुट्टी कव्हर उत्तर (HR साठी)*\n${reqName} (${reqBranch}) ला दि. ${fDate} रोजी सुट्टी पाहिजे आहे आणि त्याच्या जागी मला (${currentUser.name}) यायला सांगितले आहे.\n\nमाझे उत्तर: ${statusTxt}\n\nमंजुरीसाठी येथे क्लिक करा:\n${appLink}`;
       window.open('https://wa.me/918087553421?text=' + encodeURIComponent(waText), '_blank');
     }
+    document.getElementById('tile_' + reqId)?.remove();
     initAfterLogin(true);
   }
 
@@ -789,7 +842,7 @@
   async function submitPhotoPerm() { const w=document.getElementById('permWitness').value.split('|'); const r = await apiCall({ action:'submitPhotoPerm', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, date:document.getElementById('permDate').value, witnessEmpId:w[0], witnessName:w[1], reason:document.getElementById('permReason').value }, 'पाठवत आहे...'); alert(r.message); initAfterLogin(true); }
   async function submitGrievance() { const r = await apiCall({ action:'submitGrievance', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, subject:document.getElementById('grievSub').value, message:document.getElementById('grievMsg').value }, 'पाठवत आहे...'); alert(r.message); initAfterLogin(true); }
   async function saveProfile() { const r = await apiCall({ action:'updateProfile', empId:currentUser.empId, newPin:document.getElementById('profNewPin').value, dob:document.getElementById('profDob').value }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
-    async function actLeave(reqId, role, decision) {
+  async function actLeave(reqId, role, decision) {
     const r = await apiCall({ action:'processLeave', reqId, role, decision }, 'सेव्ह होत आहे...');
     alert(r.message);
     if (r.openWA && r.waText) {
@@ -797,7 +850,6 @@
     }
     initAfterLogin(true);
   }
-
   async function actPerm(id, decision) { const r = await apiCall({ action:'processPhotoPerm', permId:id, decision }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
   async function actEarly(id, decision) { const r = await apiCall({ action:'processEarlyOut', eId:id, decision }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
 </script>
