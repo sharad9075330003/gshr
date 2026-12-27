@@ -414,8 +414,10 @@
       renderMgrWeekOffs(res.pendingWeekOffs);
       renderManagerApprovals(res);
       document.getElementById('mgrFineSum').innerHTML = (res.monthData?.rows||[]).filter(r=>r.totalFine>0).map(r=>`<div style="padding:6px;"><b>${r.name}:</b> ₹${r.totalFine}</div>`).join('') || 'दंड नाही.';
-      const t = localStorage.getItem('gs_tab_Manager') || 'mgrTabBoard';
+            const urlTab = new URLSearchParams(window.location.search).get('tab');
+      const t = urlTab || localStorage.getItem('gs_tab_Manager') || 'mgrTabBoard';
       showMgrTab(t, document.querySelector(`#managerView .nav-btn[data-tab="${t}"]`));
+
     } else {
       document.getElementById('staffView').classList.remove('hidden');
       setupStaffUI(res);
@@ -734,24 +736,36 @@
     document.getElementById('conflictModal').classList.remove('hidden');
   }
 
-  async function confirmLeaveSubmit() {
+    async function confirmLeaveSubmit() {
     const cov = (document.getElementById('coverStaffSelect').value||'None|None').split('|');
     const swapDates = Array.from(document.querySelectorAll('input[name="swapChk"]:checked')).map(c => c.value);
+    const f = document.getElementById('reqFromDate').value;
+    const t = document.getElementById('reqToDate').value || f;
+    const reason = document.getElementById('reqLeaveReason').value.trim();
     document.getElementById('conflictModal').classList.add('hidden');
+
     const r = await apiCall({
       action:'submitLeave',
       empId:currentUser.empId,
       name:currentUser.name,
       branch:currentUser.branch,
-      fromDate:document.getElementById('reqFromDate').value,
-      toDate:document.getElementById('reqToDate').value,
-      reason:document.getElementById('reqLeaveReason').value.trim(),
+      fromDate:f,
+      toDate:t,
+      reason:reason,
       adjustWeekOff:document.getElementById('chkSwap').checked,
       swapWorkDates:swapDates,
       coverEmpId:cov[0],
       coverStaff:cov[1]
     }, 'पाठवत आहे...');
-    alert(r.message); initAfterLogin(true);
+
+    alert(r.message);
+    if (r.success) {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const appLink = `${baseUrl}?tab=mgrTabApprovals`;
+      const waText = `*नवीन सुट्टीची विनंती (Leave Request)*\nनाव: ${currentUser.name} (${currentUser.branch})\nतारीख: ${f}${t !== f ? ' ते ' + t : ''}\nकारण: ${reason}\n\nमंजुरीसाठी येथे क्लिक करा:\n${appLink}`;
+      window.open('https://wa.me/918087553421?text=' + encodeURIComponent(waText), '_blank');
+    }
+    initAfterLogin(true);
   }
 
   function renderEmpTable() {
