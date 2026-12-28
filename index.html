@@ -176,9 +176,9 @@
       </div>
       <input type="file" id="selfieInput" accept="image/*" capture="user" class="hidden" onchange="onCameraFilePicked()">
       <div id="selfieUploadBox">
-        <button type="button" class="ok" style="width:100%; margin-bottom:8px;" onclick="openCameraNow('IN')">📸 Check-in सेल्फी काढा</button>
+        <button type="button" id="btnCheckInSelfie" class="ok" style="width:100%; margin-bottom:8px;" onclick="openCameraNow('IN')">📸 Check-in सेल्फी काढा</button>
         <div id="carBlameBox" class="hidden" style="margin-bottom:8px; background:#fff7ed; border:1px solid #fed7aa; padding:8px; border-radius:10px;">
-          <small style="font-weight:700; color:#9a3412; display:block; margin-bottom:4px;"> Staff मधील इतर कोणामुळे उशीर झाला आहे का ?  (तसे असल्यास फक्त एकाच जणाला दंड):</small>
+          <small style="font-weight:700; color:#9a3412; display:block; margin-bottom:4px;">Staff मधील इतर कोणामुळे उशीर झाला आहे का ? (तसे असल्यास फक्त एकाच जणाला दंड):</small>
           <select id="carBlameSelect"><option value="None|None">-- मी स्वतः आलो / नाही --</option></select>
         </div>
         <button type="button" id="uploadSelfieBtn" class="hidden" style="width:100%;" onclick="compressAndUploadSelfie('IN')">हजेरी अपलोड करा</button>
@@ -193,9 +193,14 @@
       <div id="checkoutDoneBox" class="hidden status-tile tile-approved" style="margin-top:8px; font-weight:700;"></div>
 
       <div id="missedPhotoBox" class="hidden" style="margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1;">
-        <h3 style="color:#b45309;">चुकून फोटो राहिला? (Witness + HR)</h3>
-        <div class="form-grid"><input type="date" id="permDate"><select id="permWitness"></select><input type="text" id="permReason" placeholder="कारण"></div>
-        <button type="button" class="sec" style="width:100%;" onclick="submitPhotoPerm()">विनंती पाठवा</button>
+        <h3 style="color:#b45309;">फोटो विसरला? (Eye Witness + HR)</h3>
+        <div class="form-grid">
+          <input type="date" id="permDate">
+          <select id="permWitness"></select>
+          <input type="text" id="permReason" placeholder="रिमार्क / कारण (Optional)">
+        </div>
+        <button type="button" class="sec" style="width:100%;" onclick="submitPhotoPerm()">फोटो परमिशन विनंती पाठवा</button>
+        <div id="myPermStatusBox" style="margin-top:6px; font-size:12px; font-weight:700; color:#b45309;"></div>
       </div>
     </div>
 
@@ -294,10 +299,18 @@
   </div>
 
   <div id="mgrTabApprovals" class="hidden">
-    <div class="card"><h3>कार / बाईक लेट तक्रार (Rejected)</h3><div id="mgrCarList"></div></div>
-    <div class="card"><h3>लवकर Check-out परवानगी</h3><div id="mgrEarlyOutList"></div></div>
-    <div class="card"><h3>सुट्टी मंजुरी (HR)</h3><div id="mgrLeaveList"></div></div>
-    <div class="card"><h3>फोटो परमिशन (Witness Yes)</h3><div id="mgrPermList"></div></div>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <button type="button" id="btnMgrSubLeave" style="flex:1;" onclick="switchMgrApprSub('leave')">सुट्टी मंजुरी</button>
+      <button type="button" id="btnMgrSubPhoto" class="sec" style="flex:1;" onclick="switchMgrApprSub('photo')">फोटो मंजुरी</button>
+    </div>
+    <div id="mgrSubLeaveBox">
+      <div class="card"><h3>कार / बाईक लेट तक्रार (Rejected)</h3><div id="mgrCarList"></div></div>
+      <div class="card"><h3>लवकर Check-out परवानगी</h3><div id="mgrEarlyOutList"></div></div>
+      <div class="card"><h3>सुट्टी मंजुरी (HR)</h3><div id="mgrLeaveList"></div></div>
+    </div>
+    <div id="mgrSubPhotoBox" class="hidden">
+      <div class="card"><h3>फोटो विसरला मंजुरी (Witness + HR)</h3><div id="mgrPermList"></div></div>
+    </div>
   </div>
 
   <div id="mgrTabFine" class="hidden"><div class="card"><h3>मासिक हजेरी व दंड रिपोर्ट</h3><div class="grid-wrap" id="mgrFineSum"></div></div></div>
@@ -318,8 +331,12 @@
     <div class="card"><h3>आजचे Check-out फोटो</h3><div id="adOutGrid" class="photo-grid"></div></div>
   </div>
   <div id="adTabLeaves" class="hidden">
-    <div class="card"><h3>फायनल सुट्टी मंजुरी</h3><div id="hrLeaveList"></div></div>
-    <div class="card"><h3>फोटो परमिशन</h3><div id="adminPermList"></div></div>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <button type="button" id="btnAdSubLeave" style="flex:1;" onclick="switchAdApprSub('leave')">सुट्टी मंजुरी</button>
+      <button type="button" id="btnAdSubPhoto" class="sec" style="flex:1;" onclick="switchAdApprSub('photo')">फोटो मंजुरी</button>
+    </div>
+    <div id="adSubLeaveBox" class="card"><h3>फायनल सुट्टी मंजुरी</h3><div id="hrLeaveList"></div></div>
+    <div id="adSubPhotoBox" class="card hidden"><h3>फोटो परमिशन (Witness + HR)</h3><div id="adminPermList"></div></div>
   </div>
   <div id="adTabEmp" class="hidden">
     <div class="card"><h3>मासिक हजेरी व दंड रिपोर्ट</h3><div class="grid-wrap" id="adMonthReport"></div></div>
@@ -438,6 +455,19 @@
   function showMgrTab(id, btn) { ['mgrTabBoard','mgrTabPhotos','mgrTabApprovals','mgrTabFine'].forEach(t=>document.getElementById(t).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); document.querySelectorAll('#managerView .nav-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); localStorage.setItem('gs_tab_Manager',id); }
   function showAdminTab(id, btn) { ['adTabGrid','adTabPhotos','adTabLeaves','adTabEmp'].forEach(t=>document.getElementById(t).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); document.querySelectorAll('#adminView .nav-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); localStorage.setItem('gs_tab_Admin',id); }
 
+  function switchMgrApprSub(which) {
+    document.getElementById('mgrSubLeaveBox').classList.toggle('hidden', which !== 'leave');
+    document.getElementById('mgrSubPhotoBox').classList.toggle('hidden', which !== 'photo');
+    document.getElementById('btnMgrSubLeave').className = which === 'leave' ? '' : 'sec';
+    document.getElementById('btnMgrSubPhoto').className = which === 'photo' ? '' : 'sec';
+  }
+  function switchAdApprSub(which) {
+    document.getElementById('adSubLeaveBox').classList.toggle('hidden', which !== 'leave');
+    document.getElementById('adSubPhotoBox').classList.toggle('hidden', which !== 'photo');
+    document.getElementById('btnAdSubLeave').className = which === 'leave' ? '' : 'sec';
+    document.getElementById('btnAdSubPhoto').className = which === 'photo' ? '' : 'sec';
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     const saved = localStorage.getItem('gs_user_session');
     if (saved) { currentUser = JSON.parse(saved); updateGreetingHeader(); initAfterLogin(false); }
@@ -460,7 +490,11 @@
     hdr += `</tr></thead>`;
     let body = `<tbody>` + (monthData.rows || []).map((r, idx) => {
       let tr = `<tr><td>${idx+1}</td><td style="text-align:left;"><b>${r.name}</b></td><td style="color:${r.totalFine>0?'#dc2626':'#166534'};font-weight:700;">${r.totalFine}</td><td>${r.uCount||0}</td><td>${r.present}</td><td>${r.absent}</td>`;
-      for (let d = 1; d <= days; d++) tr += `<td>${r.days[d] || ''}</td>`;
+      for (let d = 1; d <= days; d++) {
+        const val = r.days[d] || '';
+        const bg = val === '1' ? '#dcfce7' : (val === '0' ? '#fee2e2' : (val === '50' || val === '70' || val === '100' ? '#fef3c7' : (val === '200' ? '#fecaca' : '')));
+        tr += `<td style="${bg ? 'background:'+bg+';' : ''}">${val}</td>`;
+      }
       return tr + `</tr>`;
     }).join('') + `</tbody>`;
     const f = monthData.fund || {};
@@ -610,8 +644,8 @@
       ${l.managerStatus==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actLeave('${l.reqId}','Manager','Approved')">Approve</button><button type="button" class="danger" onclick="actLeave('${l.reqId}','Manager','Rejected')">Reject</button></div>` : ''}</div>`).join('') || 'विनंती नाही.';
 
     document.getElementById('mgrPermList').innerHTML = (res.perms || []).map(p => `
-      <div class="appr-card"><div class="appr-head"><span>${p.name}</span><span class="badge badge-yellow">${p.status}</span></div>
-      <div class="appr-meta">${p.date} • Witness: ${p.witnessName} (Yes)</div>
+      <div class="appr-card"><div class="appr-head"><span>${p.name}</span><span class="badge ${p.status==='Approved'?'badge-green':(p.status==='Rejected'?'badge-red':'badge-yellow')}">${p.status}</span></div>
+      <div class="appr-meta">${p.date} • Witness: <b>${p.witnessName}</b> (${p.witnessReply})${p.reason ? `<br>कारण: ${p.reason}` : ''}</div>
       ${p.status==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actPerm('${p.permId}','Approved')">Approve</button><button type="button" class="danger" onclick="actPerm('${p.permId}','Rejected')">Reject</button></div>` : ''}</div>`).join('') || 'विनंती नाही.';
   }
 
@@ -636,6 +670,8 @@
     const inDone = res.todaySelfie && res.todaySelfie.uploaded;
     const outDone = res.todayCheckout && res.todayCheckout.uploaded;
     const hr = new Date().getHours();
+    const nowMins = hr * 60 + new Date().getMinutes();
+    const hasApprovedPerm = res.todayPerm && res.todayPerm.status === 'Approved';
 
     if (res.myLateToday || res.myLateTom) {
       document.getElementById('lateStatusBadge').classList.remove('hidden');
@@ -646,6 +682,7 @@
 
     if (inDone) {
       document.getElementById('selfieUploadBox').classList.add('hidden');
+      document.getElementById('missedPhotoBox').classList.add('hidden');
       const db = document.getElementById('selfieDoneBox'); db.classList.remove('hidden');
       db.innerText = `✔ Check-in झाले! वेळ: ${res.todaySelfie.log.time}`;
       if (!outDone) {
@@ -656,6 +693,23 @@
         const ob = document.getElementById('checkoutDoneBox'); ob.classList.remove('hidden');
         ob.innerText = `✔ Check-out झाले! वेळ: ${res.todayCheckout.log.time}`;
       }
+    } else {
+      const checkInBtn = document.getElementById('btnCheckInSelfie');
+      const missedBox = document.getElementById('missedPhotoBox');
+      if (nowMins >= 570) missedBox.classList.remove('hidden');
+      else missedBox.classList.add('hidden');
+
+      if (nowMins >= 840 && !hasApprovedPerm) {
+        if (checkInBtn) checkInBtn.classList.add('hidden');
+      } else {
+        if (checkInBtn) checkInBtn.classList.remove('hidden');
+      }
+      if (res.todayPerm) {
+        document.getElementById('myPermStatusBox').innerText =
+          `फोटो परमिशन स्टेटस: ${res.todayPerm.status} (Witness: ${res.todayPerm.witnessName} - ${res.todayPerm.witnessReply})`;
+      } else {
+        document.getElementById('myPermStatusBox').innerText = '';
+      }
     }
 
     const peers = (res.activeEmps || []).filter(e => e.role === 'Staff' && e.empId !== currentUser.empId);
@@ -664,9 +718,11 @@
     document.getElementById('profDob').value = currentUser.dob || '';
     document.getElementById('profInfo').innerHTML = `<h3>${currentUser.name}</h3><p style="font-size:12px;color:#64748b;">Employee ID: <b>${currentUser.empId}</b><br>Role: <b>${getRoleBadgeText(currentUser)}</b> | Branch: <b>${currentUser.branch}</b></p>`;
 
-    // Incoming Requests (Backup Leave + Car/Bike Verify)
+    // Incoming Requests (Backup Leave + Car/Bike Verify + Photo Witness)
     const incL = (res.leaves || []).filter(l => l.coverEmpId === currentUser.empId && l.coverStatus === 'Pending');
     const incC = (res.carVerifies || []).filter(c => c.targetEmpId === currentUser.empId && c.targetReply === 'Pending');
+    const incP = (res.perms || []).filter(p => p.witnessEmpId === currentUser.empId && p.witnessReply === 'Pending' && p.status === 'Pending');
+
     const incHtml = incL.map(l => `
       <div class="appr-card" id="tile_${l.reqId}">
         <div class="appr-head"><span>${l.name} (${l.branch})</span><span class="badge badge-yellow">Backup Request</span></div>
@@ -682,6 +738,14 @@
         <div class="appr-actions">
           <button type="button" class="ok" onclick="replyCar('${c.cId}','Yes')">हो, मान्य आहे</button>
           <button type="button" class="danger" onclick="replyCar('${c.cId}','No')">नाही</button>
+        </div>
+      </div>`).join('') + incP.map(p => `
+      <div class="appr-card" id="perm_${p.permId}">
+        <div class="appr-head"><span>${p.name} (${p.branch})</span><span class="badge badge-yellow">फोटो साक्षीदार</span></div>
+        <div class="appr-meta">${p.name} चा दि. <b>${p.date}</b> रोजी सेल्फी राहिला आहे.${p.reason ? `<br>कारण: ${p.reason}` : ''}</div>
+        <div class="appr-actions">
+          <button type="button" class="ok" onclick="replyWitnessPerm('${p.permId}','Yes','${p.name}','${p.date}','${p.branch}')">हो, वेळेवर आला होता</button>
+          <button type="button" class="danger" onclick="replyWitnessPerm('${p.permId}','No','${p.name}','${p.date}','${p.branch}')">नाही</button>
         </div>
       </div>`).join('');
 
@@ -903,7 +967,7 @@
     }).join('');
 
     document.getElementById('coverStaffSelect').innerHTML =
-      `<option value="None|None">-- Select--</option>` +
+      `<option value="None|None">-- Select --</option>` +
       opts.map(o => {
         if (o.bookedBy) {
           return `<option value="" disabled>🔒 ${o.name} (${o.branch}) — Already ${o.bookedStatus} (${o.bookedBy})</option>`;
@@ -986,6 +1050,46 @@
     initAfterLogin(true);
   }
 
+  async function submitPhotoPerm() {
+    const w = (document.getElementById('permWitness').value || '').split('|');
+    if (!w[0]) return alert('कृपया Eye Witness निवडा!');
+    const d = document.getElementById('permDate').value;
+    const rsn = document.getElementById('permReason').value.trim();
+    const r = await apiCall({
+      action: 'submitPhotoPerm',
+      empId: currentUser.empId,
+      name: currentUser.name,
+      branch: currentUser.branch,
+      date: d,
+      witnessEmpId: w[0],
+      witnessName: w[1],
+      reason: rsn
+    }, 'पाठवत आहे...');
+    alert(r.message);
+    if (r.success) {
+      const covEmp = (allEmployeesList || []).find(e => e.empId === w[0]);
+      let mob = (covEmp && covEmp.mobile) ? String(covEmp.mobile).replace(/\D/g, '') : '';
+      if (mob.length === 10) mob = '91' + mob;
+      const appLink = `${window.location.origin + window.location.pathname}?tab=stTabHome`;
+      const waText = `*फोटो विसरला साक्षीदार विनंती*\n${currentUser.name} चा दि. ${d} रोजी Check-in सेल्फी राहिला आहे.\nकारण: ${rsn || '-'}\n\nकृपया खालील लिंकवरून 'हो' किंवा 'नाही' कळवा:\n${appLink}`;
+      window.open(`https://wa.me/${mob}?text=` + encodeURIComponent(waText), '_blank');
+    }
+    initAfterLogin(true);
+  }
+
+  async function replyWitnessPerm(permId, reply, reqName, dStr, reqBranch) {
+    const r = await apiCall({ action: 'witnessPhotoPerm', permId, reply }, 'सेव्ह होत आहे...');
+    alert(r.message);
+    if (r.success) {
+      const appLink = `${window.location.origin + window.location.pathname}?tab=mgrTabApprovals`;
+      const stTxt = reply === 'Yes' ? 'हो, तो वेळेवर आला होता ✅' : 'नाही ❌';
+      const waText = `*फोटो परमिशन साक्षीदार उत्तर (HR साठी)*\n${reqName} (${reqBranch}) — दि. ${dStr}\nसाक्षीदार: ${currentUser.name}\nउत्तर: ${stTxt}\n\nमंजुरीसाठी येथे क्लिक करा:\n${appLink}`;
+      window.open('https://wa.me/918087553421?text=' + encodeURIComponent(waText), '_blank');
+    }
+    document.getElementById('perm_' + permId)?.remove();
+    initAfterLogin(true);
+  }
+
   function renderEmpTable() {
     document.getElementById('empListTable').innerHTML = `<thead><tr><th>नाव</th><th>Category</th><th>Week Off</th><th>Save</th></tr></thead><tbody>` +
       allEmployeesList.map(e => `<tr><td><b>${e.name}</b></td>
@@ -996,10 +1100,14 @@
   async function saveCat(id) { const r = await apiCall({ action:'updateEmpDetails', empId:id, category:document.getElementById('cat_'+id).value }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
 
   function renderAdminLeaves(l) { document.getElementById('hrLeaveList').innerHTML = (l||[]).map(x=>`<div class="appr-card"><div class="appr-head"><span>${x.name}</span><span>${x.hrStatus}</span></div><div class="appr-meta">${x.fromDate} • ${x.reason}</div>${x.hrStatus==='Pending'?`<button class="ok" onclick="actLeave('${x.reqId}','Admin','Approved')">Approve</button>`:''}</div>`).join('')||'नाही.'; }
-  function renderAdminPerms(p) { document.getElementById('adminPermList').innerHTML = (p||[]).map(x=>`<div class="appr-card"><b>${x.name}</b> (${x.date}) — ${x.status}</div>`).join('')||'नाही.'; }
+  function renderAdminPerms(p) {
+    document.getElementById('adminPermList').innerHTML = (p||[]).map(x=>`
+      <div class="appr-card"><div class="appr-head"><span>${x.name}</span><span class="badge ${x.status==='Approved'?'badge-green':(x.status==='Rejected'?'badge-red':'badge-yellow')}">${x.status}</span></div>
+      <div class="appr-meta">${x.date} • Witness: <b>${x.witnessName}</b> (${x.witnessReply})${x.reason ? `<br>कारण: ${x.reason}` : ''}</div>
+      ${x.status==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actPerm('${x.permId}','Approved')">Approve</button><button type="button" class="danger" onclick="actPerm('${x.permId}','Rejected')">Reject</button></div>` : ''}</div>`).join('')||'नाही.';
+  }
   async function sendLateInfo() { const r = await apiCall({ action:'submitLate', empId:currentUser.empId, name:currentUser.name }, 'नोंद होत आहे...'); alert(r.message); initAfterLogin(true); }
   async function submitWoWork() { const r = await apiCall({ action:'submitWeekOffWork', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
-  async function submitPhotoPerm() { const w=document.getElementById('permWitness').value.split('|'); const r = await apiCall({ action:'submitPhotoPerm', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, date:document.getElementById('permDate').value, witnessEmpId:w[0], witnessName:w[1], reason:document.getElementById('permReason').value }, 'पाठवत आहे...'); alert(r.message); initAfterLogin(true); }
   async function submitGrievance() { const r = await apiCall({ action:'submitGrievance', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, subject:document.getElementById('grievSub').value, message:document.getElementById('grievMsg').value }, 'पाठवत आहे...'); alert(r.message); initAfterLogin(true); }
   async function saveProfile() { const r = await apiCall({ action:'updateProfile', empId:currentUser.empId, newPin:document.getElementById('profNewPin').value, dob:document.getElementById('profDob').value }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
   async function actLeave(reqId, role, decision) {
