@@ -42,7 +42,6 @@
     button.sec { background:linear-gradient(180deg,#475569,#1e293b); box-shadow:0 4px 0 #0f172a; }
     button.ok { background:linear-gradient(180deg,#22c55e,#16a34a); box-shadow:0 4px 0 #14532d; }
     button.danger { background:linear-gradient(180deg,#ef4444,#dc2626); box-shadow:0 4px 0 #7f1d1d; }
-    button.sm { padding:4px 8px; min-height:28px; font-size:11px; box-shadow:0 2px 0 #14532d; }
 
     input, select { padding:9px; border:1.5px solid #cbd5e1; border-radius:12px; font-size:13px; background:#fff; width:100%; }
     .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:8px 4px; z-index:60; }
@@ -55,10 +54,15 @@
     .cal-green { border-color:#22c55e; color:#166534; background:#dcfce7; }
     .cal-yellow { border-color:#f59e0b; color:#92400e; background:#fef3c7; }
     .cal-red { border-color:#ef4444; color:#991b1b; background:#fee2e2; }
+    .cal-orange { border-color:#f97316; color:#9a3412; background:#ffedd5; }
+    .cal-purple { border-color:#9333ea; color:#6b21a8; background:#f3e8ff; }
     .cal-blue { border-color:#6366f1; color:#3730a3; background:#e0e7ff; }
     .cal-today { box-shadow:0 0 0 3px #e11d48; font-weight:900; }
     .legend { display:flex; flex-wrap:wrap; gap:8px; font-size:11px; margin-top:10px; justify-content:center; }
     .leg-dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:3px; }
+
+    .sub-tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; }
+    .sub-tabs button { flex:0 0 auto; font-size:11px; padding:7px 10px; min-height:32px; box-shadow:none; }
 
     .photo-pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
     .photo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px; }
@@ -91,22 +95,10 @@
     .tile-approved { background:#dcfce7; color:#166534; }
     .tile-pending { background:#fef3c7; color:#92400e; }
     .tile-rejected { background:#fee2e2; color:#991b1b; }
-
-    .grid-wrap { overflow-x:auto; border:1px solid #cbd5e1; border-radius:12px; position:relative; }
-    table.sheet { width:100%; border-collapse:separate; border-spacing:0; font-size:12px; background:#fff; }
-    table.sheet th, table.sheet td { border-right:1px solid #cbd5e1; border-bottom:1px solid #cbd5e1; padding:6px 7px; text-align:center; white-space:nowrap; }
+    .grid-wrap { overflow-x:auto; border:1px solid #cbd5e1; border-radius:12px; }
+    table.sheet { width:100%; border-collapse:collapse; font-size:12px; background:#fff; }
+    table.sheet th, table.sheet td { border:1px solid #cbd5e1; padding:6px 7px; text-align:center; white-space:nowrap; }
     table.sheet thead th { background:#1e293b; color:#fff; }
-
-    /* Freeze Sr and Name columns */
-    table.freeze-table th.col-sr, table.freeze-table td.col-sr {
-      position: sticky; left: 0; z-index: 2; background: #fff; min-width: 34px; max-width: 34px;
-    }
-    table.freeze-table thead th.col-sr { z-index: 4; background: #1e293b; }
-    table.freeze-table th.col-name, table.freeze-table td.col-name {
-      position: sticky; left: 34px; z-index: 2; background: #fff; text-align: left; box-shadow: 2px 0 4px rgba(0,0,0,0.08);
-    }
-    table.freeze-table thead th.col-name { z-index: 4; background: #1e293b; }
-
     .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin-bottom:10px; }
     .hidden { display:none !important; }
     .login-wrap { max-width:370px; margin:40px auto; padding:0 14px; }
@@ -194,7 +186,7 @@
           <small style="font-weight:700; color:#9a3412; display:block; margin-bottom:4px;">Staff मधील इतर कोणामुळे उशीर झाला आहे का ? (तसे असल्यास फक्त एकाच जणाला दंड):</small>
           <select id="carBlameSelect"><option value="None|None">-- मी स्वतः आलो / नाही --</option></select>
         </div>
-        <button type="button" id="uploadSelfieBtn" class="hidden" style="width:100%;" onclick="compressAndUploadSelfie('IN')">Attendance अपलोड करा</button>
+        <button type="button" id="uploadSelfieBtn" class="hidden" style="width:100%;" onclick="compressAndUploadSelfie('IN')">हजेरी अपलोड करा</button>
       </div>
       <div id="selfieDoneBox" class="hidden status-tile tile-approved" style="font-weight:700;"></div>
 
@@ -212,12 +204,12 @@
           <select id="permWitness"></select>
           <input type="text" id="permReason" placeholder="रिमार्क / कारण (Optional)">
         </div>
-        <button type="button" class="sec" style="width:100%;" onclick="submitPhotoPerm()">फोटो Permission Request पाठवा</button>
+        <button type="button" class="sec" style="width:100%;" onclick="submitPhotoPerm()">फोटो परमिशन विनंती पाठवा</button>
         <div id="myPermStatusBox" style="margin-top:6px; font-size:12px; font-weight:700; color:#b45309;"></div>
       </div>
     </div>
 
-    <div id="lateCard" class="card hidden"><button type="button" id="lateBtn" class="sec" style="width:100%;" onclick="sendLateInfo()">उशीर होईल</button></div>
+    <div id="lateCard" class="card hidden"><button type="button" id="lateBtn" class="sec" style="width:100%;" onclick="sendLateInfo()">आज उशीर होईल</button></div>
     <div id="woWorkCard" class="card hidden"><button type="button" class="ok" style="width:100%;" onclick="submitWoWork()">उद्या Week Off आहे, पण मी येणार आहे</button></div>
     <div id="staffApprovalsForMe" class="card hidden"><h3>माझ्यासाठी आलेल्या विनंत्या</h3><div id="incomingList"></div></div>
     <div id="noticeCard" class="hidden"></div>
@@ -225,7 +217,7 @@
 
   <div id="stTabLeave" class="hidden">
     <div class="card">
-      <h3>सुट्टीची Request</h3>
+      <h3>सुट्टीची विनंती</h3>
       <div id="leaveWarningBox" class="status-tile hidden"></div>
       <div class="form-grid">
         <div><small>From Date:</small><input type="date" id="reqFromDate" onchange="onLeaveDateChange()"></div>
@@ -243,14 +235,15 @@
 
   <div id="stTabReport" class="hidden">
     <div class="card">
-      <h3>माझे Attendance कॅलेंडर</h3>
+      <h3>माझे हजेरी कॅलेंडर</h3>
       <div id="staffSummary"></div>
       <div id="staffCalGrid" class="cal-grid"></div>
       <div class="legend">
         <span><i class="leg-dot" style="background:#22c55e;"></i>Present</span>
-        <span><i class="leg-dot" style="background:#f59e0b;"></i>Late</span>
-        <span><i class="leg-dot" style="background:#ef4444;"></i>Absent/Leave</span>
-        <span><i class="leg-dot" style="background:#6366f1;"></i>Week Off</span>
+        <span><i class="leg-dot" style="background:#ef4444;"></i>Late/दंड</span>
+        <span><i class="leg-dot" style="background:#f97316;"></i>Leave</span>
+        <span><i class="leg-dot" style="background:#f59e0b;"></i>Week Off</span>
+        <span><i class="leg-dot" style="background:#9333ea;"></i>उशीर निरोप (माफ)</span>
       </div>
     </div>
     <div class="card">
@@ -258,10 +251,6 @@
       <div id="staffRecentPhotos"></div>
       <button type="button" class="sec" style="width:100%; margin-top:8px;" onclick="document.getElementById('staffOldPhotos').classList.toggle('hidden')">जुन्या तारखेचे फोटो पहा</button>
       <div id="staffOldPhotos" class="photo-grid hidden" style="margin-top:10px;"></div>
-    </div>
-    <div class="card">
-      <h3>माझी 'उशीर होईल' History</h3>
-      <div class="grid-wrap" id="staffLateHistoryBox"></div>
     </div>
   </div>
 
@@ -303,7 +292,7 @@
   <div id="mgrTabBoard">
     <div class="card"><h3>आज आणि उद्याचा ब्रँच स्टाफ</h3><div id="mgrBoardTable"></div></div>
     <div id="mgrWeekOffCard" class="card hidden"><h3>आज Week Off असलेले स्टाफ (निर्णय घ्या)</h3><div id="mgrWeekOffBox"></div></div>
-    <div id="mgrTickCard" class="card hidden"><h3>दैनिक Attendance (ब्रांच निवडा)</h3><div id="mgrTickBox"></div></div>
+    <div id="mgrTickCard" class="card hidden"><h3>दैनिक हजेरी (ब्रांच निवडा)</h3><div id="mgrTickBox"></div></div>
   </div>
 
   <div id="mgrTabPhotos" class="hidden">
@@ -316,31 +305,43 @@
   </div>
 
   <div id="mgrTabApprovals" class="hidden">
-    <div style="display:flex; gap:8px; margin-bottom:10px;">
-      <button type="button" id="btnMgrSubLeave" style="flex:1;" onclick="switchMgrApprSub('leave')">सुट्टी Approval</button>
-      <button type="button" id="btnMgrSubPhoto" class="sec" style="flex:1;" onclick="switchMgrApprSub('photo')">फोटो Approval</button>
+    <div class="sub-tabs">
+      <button type="button" id="btnMgrSubLeave" onclick="switchMgrApprSub('leave')">सुट्टी मंजुरी</button>
+      <button type="button" id="btnMgrSubPhoto" class="sec" onclick="switchMgrApprSub('photo')">फोटो मंजुरी</button>
     </div>
     <div id="mgrSubLeaveBox">
       <div class="card"><h3>कार / बाईक लेट तक्रार (Rejected)</h3><div id="mgrCarList"></div></div>
-      <div class="card"><h3>लवकर Check-out Permission</h3><div id="mgrEarlyOutList"></div></div>
-      <div class="card"><h3>सुट्टी Approval (HR)</h3><div id="mgrLeaveList"></div></div>
+      <div class="card"><h3>लवकर Check-out परवानगी</h3><div id="mgrEarlyOutList"></div></div>
+      <div class="card"><h3>सुट्टी मंजुरी (HR)</h3><div id="mgrLeaveList"></div></div>
     </div>
     <div id="mgrSubPhotoBox" class="hidden">
-      <div class="card"><h3>फोटो विसरला Approval (Witness + HR)</h3><div id="mgrPermList"></div></div>
-      <div class="card"><h3>फोटो विसरला History (Approved / Rejected)</h3><div class="grid-wrap" id="mgrPermHistory"></div></div>
+      <div class="card"><h3>फोटो विसरला मंजुरी (Witness + HR)</h3><div id="mgrPermList"></div></div>
     </div>
   </div>
 
   <div id="mgrTabFine" class="hidden">
-    <div class="card"><h3>मासिक Attendance व दंड रिपोर्ट</h3><div class="grid-wrap" id="mgrFineSum"></div></div>
-    <div class="card"><h3>सर्व स्टाफ स्टेटस व दंड (HR Fine Remove)</h3><div class="grid-wrap" id="mgrFineRemoveBox"></div></div>
-    <div class="card"><h3>स्टाफ 'उशीर होईल' History</h3><div class="grid-wrap" id="mgrLateHistoryBox"></div></div>
+    <div class="sub-tabs">
+      <button type="button" id="btnMgrRepMonth" onclick="switchReportSub('mgr', 'month')">मासिक हजेरी</button>
+      <button type="button" id="btnMgrRepLeave" class="sec" onclick="switchReportSub('mgr', 'leave')">सुट्टी व Backup</button>
+      <button type="button" id="btnMgrRepPhoto" class="sec" onclick="switchReportSub('mgr', 'photo')">फोटो परमिशन</button>
+      <button type="button" id="btnMgrRepLate" class="sec" onclick="switchReportSub('mgr', 'late')">उशीर निरोप</button>
+      <button type="button" id="btnMgrRepEarly" class="sec" onclick="switchReportSub('mgr', 'early')">लवकर आउट</button>
+      <button type="button" id="btnMgrRepCar" class="sec" onclick="switchReportSub('mgr', 'car')">कार/बाईक</button>
+      <button type="button" id="btnMgrRepGriev" class="sec" onclick="switchReportSub('mgr', 'griev')">तक्रारी</button>
+    </div>
+    <div id="mgrRepBox_month" class="card"><h3>मासिक हजेरी व दंड रिपोर्ट</h3><div class="grid-wrap" id="mgrFineSum"></div></div>
+    <div id="mgrRepBox_leave" class="card hidden"><h3>मंजूर / सर्व सुट्टी रिपोर्ट (Week Off Swap व Backup सह)</h3><div class="grid-wrap" id="mgrRepLeaveTbl"></div></div>
+    <div id="mgrRepBox_photo" class="card hidden"><h3>फोटो विसरला रिपोर्ट (Witness व HR सह)</h3><div class="grid-wrap" id="mgrRepPhotoTbl"></div></div>
+    <div id="mgrRepBox_late" class="card hidden"><h3>उशीर होईल निरोप रिपोर्ट</h3><div class="grid-wrap" id="mgrRepLateTbl"></div></div>
+    <div id="mgrRepBox_early" class="card hidden"><h3>लवकर Check-out रिपोर्ट</h3><div class="grid-wrap" id="mgrRepEarlyTbl"></div></div>
+    <div id="mgrRepBox_car" class="card hidden"><h3>कार / बाईक लेट रिपोर्ट</h3><div class="grid-wrap" id="mgrRepCarTbl"></div></div>
+    <div id="mgrRepBox_griev" class="card hidden"><h3>तक्रारी (Grievances) रिपोर्ट</h3><div class="grid-wrap" id="mgrRepGrievTbl"></div></div>
   </div>
 
   <div class="bottom-nav">
     <button type="button" class="nav-btn active" data-tab="mgrTabBoard" onclick="showMgrTab('mgrTabBoard',this)">📋<span>बोर्ड</span></button>
     <button type="button" class="nav-btn" data-tab="mgrTabPhotos" onclick="showMgrTab('mgrTabPhotos',this)">📸<span>फोटो</span></button>
-    <button type="button" class="nav-btn" data-tab="mgrTabApprovals" onclick="showMgrTab('mgrTabApprovals',this)">✅<span>Approval</span></button>
+    <button type="button" class="nav-btn" data-tab="mgrTabApprovals" onclick="showMgrTab('mgrTabApprovals',this)">✅<span>मंजुरी</span></button>
     <button type="button" class="nav-btn" data-tab="mgrTabFine" onclick="showMgrTab('mgrTabFine',this)">📊<span>रिपोर्ट</span></button>
   </div>
 </div>
@@ -353,20 +354,32 @@
     <div class="card"><h3>आजचे Check-out फोटो</h3><div id="adOutGrid" class="photo-grid"></div></div>
   </div>
   <div id="adTabLeaves" class="hidden">
-    <div style="display:flex; gap:8px; margin-bottom:10px;">
-      <button type="button" id="btnAdSubLeave" style="flex:1;" onclick="switchAdApprSub('leave')">सुट्टी Approval</button>
-      <button type="button" id="btnAdSubPhoto" class="sec" style="flex:1;" onclick="switchAdApprSub('photo')">फोटो Approval</button>
+    <div class="sub-tabs">
+      <button type="button" id="btnAdSubLeave" onclick="switchAdApprSub('leave')">सुट्टी मंजुरी</button>
+      <button type="button" id="btnAdSubPhoto" class="sec" onclick="switchAdApprSub('photo')">फोटो मंजुरी</button>
     </div>
-    <div id="adSubLeaveBox" class="card"><h3>फायनल सुट्टी Approval</h3><div id="hrLeaveList"></div></div>
-    <div id="adSubPhotoBox" class="hidden">
-      <div class="card"><h3>फोटो Permission (Witness + HR)</h3><div id="adminPermList"></div></div>
-      <div class="card"><h3>फोटो विसरला History</h3><div class="grid-wrap" id="adminPermHistory"></div></div>
-    </div>
+    <div id="adSubLeaveBox" class="card"><h3>फायनल सुट्टी मंजुरी</h3><div id="hrLeaveList"></div></div>
+    <div id="adSubPhotoBox" class="card hidden"><h3>फोटो परमिशन (Witness + HR)</h3><div id="adminPermList"></div></div>
   </div>
   <div id="adTabEmp" class="hidden">
-    <div class="card"><h3>मासिक Attendance व दंड रिपोर्ट</h3><div class="grid-wrap" id="adMonthReport"></div></div>
-    <div class="card"><h3>सर्व स्टाफ स्टेटस व दंड (Admin/HR Fine Remove)</h3><div class="grid-wrap" id="adFineRemoveBox"></div></div>
-    <div class="card">
+    <div class="sub-tabs">
+      <button type="button" id="btnAdRepMonth" onclick="switchReportSub('ad', 'month')">मासिक हजेरी</button>
+      <button type="button" id="btnAdRepLeave" class="sec" onclick="switchReportSub('ad', 'leave')">सुट्टी व Backup</button>
+      <button type="button" id="btnAdRepPhoto" class="sec" onclick="switchReportSub('ad', 'photo')">फोटो परमिशन</button>
+      <button type="button" id="btnAdRepLate" class="sec" onclick="switchReportSub('ad', 'late')">उशीर निरोप</button>
+      <button type="button" id="btnAdRepEarly" class="sec" onclick="switchReportSub('ad', 'early')">लवकर आउट</button>
+      <button type="button" id="btnAdRepCar" class="sec" onclick="switchReportSub('ad', 'car')">कार/बाईक</button>
+      <button type="button" id="btnAdRepGriev" class="sec" onclick="switchReportSub('ad', 'griev')">तक्रारी</button>
+      <button type="button" id="btnAdRepStaff" class="sec" onclick="switchReportSub('ad', 'staff')">स्टाफ सेटिंग</button>
+    </div>
+    <div id="adRepBox_month" class="card"><h3>मासिक हजेरी व दंड रिपोर्ट</h3><div class="grid-wrap" id="adMonthReport"></div></div>
+    <div id="adRepBox_leave" class="card hidden"><h3>मंजूर / सर्व सुट्टी रिपोर्ट</h3><div class="grid-wrap" id="adRepLeaveTbl"></div></div>
+    <div id="adRepBox_photo" class="card hidden"><h3>फोटो विसरला रिपोर्ट</h3><div class="grid-wrap" id="adRepPhotoTbl"></div></div>
+    <div id="adRepBox_late" class="card hidden"><h3>उशीर होईल निरोप रिपोर्ट</h3><div class="grid-wrap" id="adRepLateTbl"></div></div>
+    <div id="adRepBox_early" class="card hidden"><h3>लवकर Check-out रिपोर्ट</h3><div class="grid-wrap" id="adRepEarlyTbl"></div></div>
+    <div id="adRepBox_car" class="card hidden"><h3>कार / बाईक लेट रिपोर्ट</h3><div class="grid-wrap" id="adRepCarTbl"></div></div>
+    <div id="adRepBox_griev" class="card hidden"><h3>तक्रारी रिपोर्ट</h3><div class="grid-wrap" id="adRepGrievTbl"></div></div>
+    <div id="adRepBox_staff" class="card hidden">
       <h3>स्टाफ लिस्ट (Category S1 / S2 सेट करा)</h3>
       <div class="grid-wrap"><table class="sheet" id="empListTable"></table></div>
     </div>
@@ -374,15 +387,14 @@
   <div class="bottom-nav">
     <button type="button" class="nav-btn active" data-tab="adTabGrid" onclick="showAdminTab('adTabGrid',this)">📋<span>बोर्ड</span></button>
     <button type="button" class="nav-btn" data-tab="adTabPhotos" onclick="showAdminTab('adTabPhotos',this)">📸<span>फोटो</span></button>
-    <button type="button" class="nav-btn" data-tab="adTabLeaves" onclick="showAdminTab('adTabLeaves',this)">✅<span>Approval</span></button>
-    <button type="button" class="nav-btn" data-tab="adTabEmp" onclick="showAdminTab('adTabEmp',this)">📊<span>स्टाफ/रिपोर्ट</span></button>
+    <button type="button" class="nav-btn" data-tab="adTabLeaves" onclick="showAdminTab('adTabLeaves',this)">✅<span>मंजुरी</span></button>
+    <button type="button" class="nav-btn" data-tab="adTabEmp" onclick="showAdminTab('adTabEmp',this)">📊<span>रिपोर्ट/स्टाफ</span></button>
   </div>
 </div>
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbwbqLECYKCnr6_lHZqneC9tr27L5Tgd1M4-eKHAds_LZPrixSnX01xleyaZeTkRWbJi/exec";
   let currentUser = null, cache = null, allEmployeesList = [], cameraClick = null, currentSelfieType = 'IN', branchGpsMap = {};
-  let pendingBgTasks = 0;
   const isoDate = new Date().toISOString().split('T')[0];
   const yesterdayIso = new Date(Date.now() - 86400000).toISOString().split('T')[0];
   const isoMonth = isoDate.slice(0, 7);
@@ -442,10 +454,16 @@
     const iconEl = document.getElementById('greetIcon');
     if (!iconEl) return;
     const hr = new Date().getHours();
-    if (hr < 6 || hr >= 18) { iconEl.innerText = getMoonEmojiByPhase(); return; }
+
+    if (hr < 6 || hr >= 18) {
+      iconEl.innerText = getMoonEmojiByPhase();
+      return;
+    }
+
     const lat = (currentUser && currentUser.branch === 'Tembhurni') ? 18.0270 : 18.0815;
     const lng = (currentUser && currentUser.branch === 'Tembhurni') ? 75.1880 : 75.4325;
     iconEl.innerText = '☀️';
+
     try {
       const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=weather_code`);
       const data = await res.json();
@@ -488,6 +506,16 @@
     document.getElementById('btnAdSubLeave').className = which === 'leave' ? '' : 'sec';
     document.getElementById('btnAdSubPhoto').className = which === 'photo' ? '' : 'sec';
   }
+  function switchReportSub(prefix, which) {
+    const keys = prefix === 'ad' ? ['month','leave','photo','late','early','car','griev','staff'] : ['month','leave','photo','late','early','car','griev'];
+    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+    keys.forEach(k => {
+      const box = document.getElementById(`${prefix}RepBox_${k}`);
+      const btn = document.getElementById(`btn${prefix === 'ad' ? 'Ad' : 'Mgr'}Rep${cap(k)}`);
+      if (box) box.classList.toggle('hidden', k !== which);
+      if (btn) btn.className = (k === which) ? '' : 'sec';
+    });
+  }
 
   window.addEventListener('DOMContentLoaded', () => {
     const saved = localStorage.getItem('gs_user_session');
@@ -502,33 +530,15 @@
   }
   function doLogout() { localStorage.removeItem('gs_user_session'); location.reload(); }
 
-  // --- UPDATED: Show 0/2, 1/2, 2/2 status & always 'उशीर होईल' ---
-  function renderLateHistory(elId, lateLogs, isHR) {
-    const el = document.getElementById(elId);
-    if (!el) return;
-    if (!lateLogs || !lateLogs.length) {
-      el.innerHTML = '<div style="padding:10px;font-size:12px;color:#64748b;">या महिन्यात कोणताही उशीर निरोप नाही.</div>';
-      return;
-    }
-    let h = `<table class="sheet"><thead><tr>${isHR ? '<th>नाव</th>' : ''}<th>तारीख</th><th>मेसेज वेळ</th><th>प्रकार</th><th>शिल्लक (0/2)</th></tr></thead><tbody>`;
-    h += [...lateLogs].reverse().map(l => {
-      const ratio = l.remainingRatio || '2/2';
-      const badgeCls = ratio === '0/2' ? 'badge-red' : (ratio === '1/2' ? 'badge-yellow' : 'badge-green');
-      return `<tr>${isHR ? `<td style="text-align:left;"><b>${l.name}</b></td>` : ''}<td>${l.date}</td><td>${l.time || '-'}</td><td>उशीर होईल</td><td><span class="badge ${badgeCls}">${ratio}</span></td></tr>`;
-    }).join('');
-    el.innerHTML = h + `</tbody></table>`;
-  }
-
-  // --- UPDATED: Frozen Sr & Name columns ---
   function renderMonthlySheetReport(elId, monthData) {
     const el = document.getElementById(elId);
     if (!el || !monthData) return;
     const days = monthData.daysInMonth || 30;
-    let hdr = `<thead><tr><th class="col-sr">Sr</th><th class="col-name">नाव</th><th>दंड</th><th>U मेसेज</th><th>Present</th><th>Absent</th>`;
+    let hdr = `<thead><tr><th>Sr</th><th>नाव</th><th>दंड</th><th>U मेसेज</th><th>Present</th><th>Absent</th>`;
     for (let d = 1; d <= days; d++) hdr += `<th>${d}</th>`;
     hdr += `</tr></thead>`;
     let body = `<tbody>` + (monthData.rows || []).map((r, idx) => {
-      let tr = `<tr><td class="col-sr">${idx+1}</td><td class="col-name"><b>${r.name}</b></td><td style="color:${r.totalFine>0?'#dc2626':'#166534'};font-weight:700;">${r.totalFine}</td><td>${r.uCount||0}</td><td>${r.present}</td><td>${r.absent}</td>`;
+      let tr = `<tr><td>${idx+1}</td><td style="text-align:left;"><b>${r.name}</b></td><td style="color:${r.totalFine>0?'#dc2626':'#166534'};font-weight:700;">${r.totalFine}</td><td>${r.uCount||0}</td><td>${r.present}</td><td>${r.absent}</td>`;
       for (let d = 1; d <= days; d++) {
         const val = r.days[d] || '';
         const bg = val === '1' ? '#dcfce7' : (val === '0' ? '#fee2e2' : (val === '50' || val === '70' || val === '100' ? '#fef3c7' : (val === '200' ? '#fecaca' : '')));
@@ -543,57 +553,41 @@
       <span>खर्च: ₹${f.expense||0}</span>
       <span style="color:#166534;">शिल्लक: ₹${f.closingBalance||0}</span>
     </div>`;
-    el.innerHTML = `<table class="sheet freeze-table">${hdr}${body}</table>${fundHtml}`;
+    el.innerHTML = `<table class="sheet">${hdr}${body}</table>${fundHtml}`;
   }
 
-  // --- NEW: Combined Status Report with HR/Admin Fine Remove button ---
-  function renderStatusAndFineReport(elId, monthData, lateLogs) {
-    const el = document.getElementById(elId);
-    if (!el || !monthData) return;
-    let h = `<table class="sheet"><thead><tr><th>नाव</th><th>Present</th><th>Absent</th><th>Late Msg</th><th>दंड (50/70/100)</th><th>HR Action (दंड काढा)</th></tr></thead><tbody>`;
-    (monthData.rows || []).forEach(r => {
-      const myLates = (lateLogs || []).filter(l => l.empId === r.empId).length;
-      const fineItems = (r.fineDetails || []).map(f => {
-        const btnId = `rmfine_${r.empId}_${f.date}`;
-        return `<div id="${btnId}" style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;font-size:11px;">
-          <span>${f.date}: <b>₹${f.amount}</b></span>
-          <button type="button" class="ok sm" onclick="removeFineAction('${r.empId}','${r.name}','${f.date}','${btnId}')">काढा</button>
-        </div>`;
-      }).join('');
-      h += `<tr>
-        <td style="text-align:left;"><b>${r.name}</b></td>
-        <td style="color:#166534;font-weight:700;">${r.present}</td>
-        <td style="color:#dc2626;font-weight:700;">${r.absent}</td>
-        <td>${myLates}</td>
-        <td style="color:${r.totalFine>0?'#dc2626':'#166534'};font-weight:700;">₹${r.totalFine}</td>
-        <td style="text-align:left;min-width:150px;">${fineItems || '<span style="color:#64748b;">दंड नाही</span>'}</td>
-      </tr>`;
-    });
-    el.innerHTML = h + `</tbody></table>`;
-  }
-
-  async function removeFineAction(empId, name, dateStr, btnContainerId) {
-    const remark = prompt(`${name} चा दि. ${dateStr} चा दंड काढण्याचे कारण (Optional):`, 'HR Approved');
-    if (remark === null) return;
-    document.getElementById(btnContainerId)?.remove();
-    await apiCall({ action:'hrRemoveFine', empId, name, dateStr, remark }, '');
-  }
-
-  // --- NEW: Photo Permission History Table ---
-  function renderPermHistoryTable(elId, perms) {
-    const el = document.getElementById(elId);
-    if (!el) return;
-    const done = (perms || []).filter(p => p.status !== 'Pending');
-    if (!done.length) { el.innerHTML = '<div style="padding:10px;font-size:12px;color:#64748b;">अजून कोणतीही हिस्ट्री नाही.</div>'; return; }
-    let h = `<table class="sheet"><thead><tr><th>नाव</th><th>तारीख</th><th>Witness</th><th>कारण</th><th>स्टेटस</th></tr></thead><tbody>`;
-    h += done.map(p => `<tr>
-      <td style="text-align:left;"><b>${p.name}</b></td>
-      <td>${p.date}</td>
-      <td>${p.witnessName} (${p.witnessReply})</td>
-      <td>${p.reason || '-'}</td>
-      <td><span class="badge ${p.status==='Approved'?'badge-green':'badge-red'}">${p.status}</span></td>
-    </tr>`).join('');
-    el.innerHTML = h + `</tbody></table>`;
+  function renderAllReportsFor(prefix, res) {
+    renderMonthlySheetReport(prefix === 'ad' ? 'adMonthReport' : 'mgrFineSum', res.monthData);
+    const lTbl = document.getElementById(`${prefix}RepLeaveTbl`);
+    if (lTbl) {
+      lTbl.innerHTML = `<table class="sheet"><thead><tr><th>नाव</th><th>ब्रांच</th><th>तारीख</th><th>कारण</th><th>Swap Week Off</th><th>Backup Staff</th><th>Backup स्टेटस</th><th>Final</th></tr></thead><tbody>` +
+        ((res.leaves || []).map(l => `<tr><td><b>${l.name}</b></td><td>${l.branch}</td><td>${l.fromDate}${l.toDate&&l.toDate!==l.fromDate?'→'+l.toDate:''}</td><td>${l.reason}</td><td>${l.swapWorkDates||'-'}</td><td>${l.coverStaff&&l.coverStaff!=='None'?l.coverStaff:'-'}</td><td>${l.coverStatus}</td><td><b>${l.finalStatus}</b></td></tr>`).join('') || '<tr><td colspan="8">नोंद नाही</td></tr>') + `</tbody></table>`;
+    }
+    const pTbl = document.getElementById(`${prefix}RepPhotoTbl`);
+    if (pTbl) {
+      pTbl.innerHTML = `<table class="sheet"><thead><tr><th>तारीख</th><th>नाव</th><th>ब्रांच</th><th>Witness</th><th>Witness उत्तर</th><th>कारण</th><th>HR स्टेटस</th></tr></thead><tbody>` +
+        ((res.perms || []).map(p => `<tr><td>${p.date}</td><td><b>${p.name}</b></td><td>${p.branch}</td><td>${p.witnessName}</td><td>${p.witnessReply}</td><td>${p.reason||'-'}</td><td><b>${p.status}</b></td></tr>`).join('') || '<tr><td colspan="7">नोंद नाही</td></tr>') + `</tbody></table>`;
+    }
+    const ltTbl = document.getElementById(`${prefix}RepLateTbl`);
+    if (ltTbl) {
+      ltTbl.innerHTML = `<table class="sheet"><thead><tr><th>तारीख</th><th>नाव</th><th>वेळ</th><th>प्रकार</th></tr></thead><tbody>` +
+        ((res.lateLogs || []).map(l => `<tr><td>${l.date}</td><td><b>${l.name}</b></td><td>${l.time}</td><td>${l.type}</td></tr>`).join('') || '<tr><td colspan="4">नोंद नाही</td></tr>') + `</tbody></table>`;
+    }
+    const eoTbl = document.getElementById(`${prefix}RepEarlyTbl`);
+    if (eoTbl) {
+      eoTbl.innerHTML = `<table class="sheet"><thead><tr><th>तारीख</th><th>नाव</th><th>ब्रांच</th><th>वेळ</th><th>कारण</th><th>स्टेटस</th></tr></thead><tbody>` +
+        ((res.earlyOuts || []).map(e => `<tr><td>${e.date}</td><td><b>${e.name}</b></td><td>${e.branch}</td><td>${e.time}</td><td>${e.reason}</td><td><b>${e.status}</b></td></tr>`).join('') || '<tr><td colspan="6">नोंद नाही</td></tr>') + `</tbody></table>`;
+    }
+    const cTbl = document.getElementById(`${prefix}RepCarTbl`);
+    if (cTbl) {
+      cTbl.innerHTML = `<table class="sheet"><thead><tr><th>तारीख</th><th>वेळ</th><th>तक्रारदार</th><th>कोणावर</th><th>दंड</th><th>उत्तर</th><th>HR निर्णय</th></tr></thead><tbody>` +
+        ((res.carVerifies || []).map(c => `<tr><td>${c.date}</td><td>${c.time}</td><td>${c.repName}</td><td>${c.targetName}</td><td>₹${c.code}</td><td>${c.targetReply}</td><td><b>${c.mgrDecision}</b></td></tr>`).join('') || '<tr><td colspan="7">नोंद नाही</td></tr>') + `</tbody></table>`;
+    }
+    const gTbl = document.getElementById(`${prefix}RepGrievTbl`);
+    if (gTbl) {
+      gTbl.innerHTML = `<table class="sheet"><thead><tr><th>तारीख</th><th>नाव</th><th>विषय</th><th>संदेश</th><th>स्टेटस</th></tr></thead><tbody>` +
+        ((res.grievances || []).map(g => `<tr><td>${g.date}</td><td><b>${g.name}</b></td><td>${g.subject}</td><td>${g.message}</td><td><b>${g.status}</b></td></tr>`).join('') || '<tr><td colspan="5">नोंद नाही</td></tr>') + `</tbody></table>`;
+    }
   }
 
   async function initAfterLogin(silent = false) {
@@ -606,12 +600,8 @@
       document.getElementById('adminView').classList.remove('hidden');
       renderBoard('adBoardTable', res.dailyBoard);
       renderHRPhotoGrids('adInGrid', 'adOutGrid', null, res);
-      renderAdminLeaves(res.leaves);
-      renderAdminPerms(res.perms);
-      renderPermHistoryTable('adminPermHistory', res.perms);
-      renderEmpTable();
-      renderMonthlySheetReport('adMonthReport', res.monthData);
-      renderStatusAndFineReport('adFineRemoveBox', res.monthData, res.lateLogs);
+      renderAdminLeaves(res.leaves); renderAdminPerms(res.perms); renderEmpTable();
+      renderAllReportsFor('ad', res);
       const t = localStorage.getItem('gs_tab_Admin') || 'adTabGrid';
       showAdminTab(t, document.querySelector(`#adminView .nav-btn[data-tab="${t}"]`));
     } else if (currentUser.role === 'Manager') {
@@ -621,17 +611,13 @@
       renderMgrTicks(res.pendingTicks);
       renderMgrWeekOffs(res.pendingWeekOffs);
       renderManagerApprovals(res);
-      renderPermHistoryTable('mgrPermHistory', res.perms);
-      renderMonthlySheetReport('mgrFineSum', res.monthData);
-      renderStatusAndFineReport('mgrFineRemoveBox', res.monthData, res.lateLogs);
-      renderLateHistory('mgrLateHistoryBox', res.lateLogs, true);
+      renderAllReportsFor('mgr', res);
       const urlTab = new URLSearchParams(window.location.search).get('tab');
       const t = urlTab || localStorage.getItem('gs_tab_Manager') || 'mgrTabBoard';
       showMgrTab(t, document.querySelector(`#managerView .nav-btn[data-tab="${t}"]`));
     } else {
       document.getElementById('staffView').classList.remove('hidden');
       setupStaffUI(res);
-      renderLateHistory('staffLateHistoryBox', res.lateLogs, false);
       const urlTab = new URLSearchParams(window.location.search).get('tab');
       const t = urlTab || localStorage.getItem('gs_tab_Staff') || 'stTabHome';
       showStaffTab(t, document.querySelector(`#staffView .nav-btn[data-tab="${t}"]`));
@@ -685,22 +671,12 @@
     }
   }
 
-  function runBgRefreshWhenDone() {
-    pendingBgTasks--;
-    if (pendingBgTasks <= 0) {
-      pendingBgTasks = 0;
-      const tickLeft = document.querySelectorAll('#mgrTickBox .appr-card').length;
-      const woLeft = document.querySelectorAll('#mgrWeekOffBox .appr-card').length;
-      if (tickLeft === 0 && woLeft === 0) initAfterLogin(true);
-    }
-  }
-
   function renderMgrTicks(list) {
     const c = document.getElementById('mgrTickCard');
     if (!list || !list.length) return c.classList.add('hidden');
     c.classList.remove('hidden');
     document.getElementById('mgrTickBox').innerHTML = list.map(e => `
-      <div class="appr-card" id="tick_card_${e.empId}">
+      <div class="appr-card">
         <b>${e.name}</b>
         ${e.askBranch ? `<select id="tb_${e.empId}" style="margin:6px 0;"><option>Main Branch</option><option>Post Road</option><option>Tembhurni</option></select>` : ''}
         <div class="appr-actions">
@@ -711,10 +687,8 @@
   }
   async function tickAtt(id, name, code, askBr) {
     const br = askBr ? document.getElementById('tb_' + id).value : '';
-    document.getElementById('tick_card_' + id)?.remove();
-    if (!document.querySelectorAll('#mgrTickBox .appr-card').length) document.getElementById('mgrTickCard').classList.add('hidden');
-    pendingBgTasks++;
-    try { await apiCall({ action:'markTickAttendance', empId:id, name, dateStr:isoDate, code, workBranch:br }, ''); } finally { runBgRefreshWhenDone(); }
+    const r = await apiCall({ action:'markTickAttendance', empId:id, name, dateStr:isoDate, code, workBranch:br }, 'सेव्ह होत आहे...');
+    alert(r.message); initAfterLogin(true);
   }
 
   function renderMgrWeekOffs(list) {
@@ -722,7 +696,7 @@
     if (!list || !list.length) return c.classList.add('hidden');
     c.classList.remove('hidden');
     document.getElementById('mgrWeekOffBox').innerHTML = list.map(e => `
-      <div class="appr-card" id="wo_card_${e.empId}">
+      <div class="appr-card">
         <div class="appr-head"><span>${e.name}</span><span class="badge badge-yellow">Week Off</span></div>
         <div class="appr-actions">
           <button type="button" class="sec" onclick="woDec('${e.empId}','${e.name}','W')">Week Off घेतला</button>
@@ -730,39 +704,46 @@
         </div>
       </div>`).join('');
   }
-  async function woDec(id, name, d) {
-    document.getElementById('wo_card_' + id)?.remove();
-    if (!document.querySelectorAll('#mgrWeekOffBox .appr-card').length) document.getElementById('mgrWeekOffCard').classList.add('hidden');
-    pendingBgTasks++;
-    try { await apiCall({ action:'markWeekOffDecision', empId:id, name, dateStr:isoDate, decision:d }, ''); } finally { runBgRefreshWhenDone(); }
-  }
+  async function woDec(id, name, d) { const r = await apiCall({ action:'markWeekOffDecision', empId:id, name, dateStr:isoDate, decision:d }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
 
   function renderManagerApprovals(res) {
     document.getElementById('mgrCarList').innerHTML = (res.carVerifies || []).map(c => `
       <div class="appr-card"><div class="appr-head"><span>${c.repName} → ${c.targetName}</span><span class="badge badge-red">₹${c.code}</span></div>
-      <div class="appr-meta">${c.date} (${c.time}) • ${c.targetName} ने नकार दिला आहे. अंतिम दंड कोणाला ?</div>
+      <div class="appr-meta">${c.date} (${c.time}) • ${c.targetName} ने नकार दिला आहे. अंतिम दंड कोणावर?</div>
       ${c.mgrDecision==='Pending' ? `<div class="appr-actions">
         <button type="button" class="danger" onclick="actCarMgr('${c.cId}','TARGET')">${c.targetName}</button>
         <button type="button" class="sec" onclick="actCarMgr('${c.cId}','REPORTER')">${c.repName}</button>
         <button type="button" class="ok" onclick="actCarMgr('${c.cId}','NONE')">कोणालाही नाही</button>
-      </div>` : `<small>निर्णय: ${c.mgrDecision}</small>`}</div>`).join('') || 'Request नाही.';
+      </div>` : `<small>निर्णय: ${c.mgrDecision}</small>`}</div>`).join('') || 'विनंती नाही.';
 
     document.getElementById('mgrEarlyOutList').innerHTML = (res.earlyOuts || []).map(eo => `
       <div class="appr-card"><div class="appr-head"><span>${eo.name}</span><span class="badge badge-yellow">${eo.status}</span></div>
       <div class="appr-meta">${eo.date} • कारण: ${eo.reason}</div>
-      ${eo.status==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actEarly('${eo.eId}','Approved')">Approve</button><button type="button" class="danger" onclick="actEarly('${eo.eId}','Rejected')">Reject</button></div>` : ''}</div>`).join('') || 'Request नाही.';
+      ${eo.status==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actEarly('${eo.eId}','Approved')">Approve</button><button type="button" class="danger" onclick="actEarly('${eo.eId}','Rejected')">Reject</button></div>` : ''}</div>`).join('') || 'विनंती नाही.';
 
-    document.getElementById('mgrLeaveList').innerHTML = (res.leaves || []).map(l => `
-      <div class="appr-card"><div class="appr-head"><span>${l.name}</span><span class="badge badge-yellow">${l.managerStatus}</span></div>
-      <div class="appr-meta">${l.fromDate} • ${l.reason}${l.swapWorkDates ? `<br>Swap WO: ${l.swapWorkDates}` : ''}${l.coverStaff && l.coverStaff !== 'None' ? `<br>Backup: ${l.coverStaff} (${l.coverStatus})` : ''}</div>
-      ${l.managerStatus==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actLeave('${l.reqId}','Manager','Approved')">Approve</button><button type="button" class="danger" onclick="actLeave('${l.reqId}','Manager','Rejected')">Reject</button></div>` : ''}</div>`).join('') || 'Request नाही.';
+    const allLeaves = res.leaves || [];
+    document.getElementById('mgrLeaveList').innerHTML = allLeaves.map(l => {
+      const clashes = allLeaves.filter(o =>
+        o.reqId !== l.reqId &&
+        !String(o.finalStatus || '').includes('Rejected') &&
+        l.fromDate <= (o.toDate || o.fromDate) &&
+        (l.toDate || l.fromDate) >= o.fromDate
+      );
+      const clashAlert = clashes.length
+        ? `<div style="margin:6px 0; padding:7px; background:#fee2e2; color:#991b1b; border-radius:8px; font-size:11px; font-weight:700;">
+            ⚠️ त्याच तारखेला ${clashes.map(c => `${c.name} (${c.branch} - ${c.finalStatus})`).join(', ')} यांची सुट्टी आहे!
+          </div>`
+        : '';
+      return `<div class="appr-card"><div class="appr-head"><span>${l.name}</span><span class="badge badge-yellow">${l.managerStatus}</span></div>
+      <div class="appr-meta">${l.fromDate}${l.toDate && l.toDate !== l.fromDate ? ' ते ' + l.toDate : ''} • ${l.reason}${l.swapWorkDates ? `<br>Swap WO: <b>${l.swapWorkDates}</b>` : ''}${l.coverStaff && l.coverStaff !== 'None' ? `<br>Backup: <b>${l.coverStaff}</b> (${l.coverStatus})` : ''}</div>
+      ${clashAlert}
+      ${l.managerStatus==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actLeave('${l.reqId}','Manager','Approved')">Approve</button><button type="button" class="danger" onclick="actLeave('${l.reqId}','Manager','Rejected')">Reject</button></div>` : ''}</div>`;
+    }).join('') || 'विनंती नाही.';
 
-    // Only Pending requests with Approve/Reject buttons (smooth hide on click)
-    const pendingPerms = (res.perms || []).filter(p => p.status === 'Pending');
-    document.getElementById('mgrPermList').innerHTML = pendingPerms.map(p => `
-      <div class="appr-card" id="mgr_perm_${p.permId}"><div class="appr-head"><span>${p.name}</span><span class="badge badge-yellow" id="mgr_perm_badge_${p.permId}">Pending</span></div>
+    document.getElementById('mgrPermList').innerHTML = (res.perms || []).map(p => `
+      <div class="appr-card"><div class="appr-head"><span>${p.name}</span><span class="badge ${p.status==='Approved'?'badge-green':(p.status==='Rejected'?'badge-red':'badge-yellow')}">${p.status}</span></div>
       <div class="appr-meta">${p.date} • Witness: <b>${p.witnessName}</b> (${p.witnessReply})${p.reason ? `<br>कारण: ${p.reason}` : ''}</div>
-      <div class="appr-actions" id="mgr_perm_acts_${p.permId}"><button type="button" class="ok" onclick="actPermSmooth('${p.permId}','Approved','mgr')">Approve</button><button type="button" class="danger" onclick="actPermSmooth('${p.permId}','Rejected','mgr')">Reject</button></div></div>`).join('') || 'कोणतीही Pending फोटो Request नाही.';
+      ${p.status==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actPerm('${p.permId}','Approved')">Approve</button><button type="button" class="danger" onclick="actPerm('${p.permId}','Rejected')">Reject</button></div>` : ''}</div>`).join('') || 'विनंती नाही.';
   }
 
   function renderBranchNotices(notices) {
@@ -789,19 +770,12 @@
     const nowMins = hr * 60 + new Date().getMinutes();
     const hasApprovedPerm = res.todayPerm && res.todayPerm.status === 'Approved';
 
-    // --- UPDATED: 'उशीर होईल' off from 09:30 (570) to 19:00 (1140); after 19:00 = tomorrow ---
-    if ((res.myLateToday && !inDone) || res.myLateTom) {
+    if (res.myLateToday || res.myLateTom) {
       document.getElementById('lateStatusBadge').classList.remove('hidden');
-      document.getElementById('lateStatusBadge').innerText = `⏰ तुम्ही उशीर होईल असे सांगितले आहे.`;
+      document.getElementById('lateStatusBadge').innerText = `⏰ तुम्ही ${res.myLateTom ? 'उद्या' : 'आज'} उशीर होईल असे सांगितले आहे.`;
       document.getElementById('lateCard').classList.add('hidden');
-    } else if (nowMins >= 570 && nowMins < 1140) {
-      document.getElementById('lateStatusBadge').classList.add('hidden');
-      document.getElementById('lateCard').classList.add('hidden');
-    } else {
-      document.getElementById('lateStatusBadge').classList.add('hidden');
-      document.getElementById('lateCard').classList.remove('hidden');
-      document.getElementById('lateBtn').innerText = nowMins >= 1140 ? 'उद्या उशीर होईल' : 'उशीर होईल';
-    }
+    } else if ((inDone && hr < 17) || (hr >= 14 && hr < 17)) document.getElementById('lateCard').classList.add('hidden');
+    else { document.getElementById('lateCard').classList.remove('hidden'); document.getElementById('lateBtn').innerText = hr >= 17 ? 'उद्या उशीर होईल' : 'आज उशीर होईल'; }
 
     if (inDone) {
       document.getElementById('selfieUploadBox').classList.add('hidden');
@@ -819,15 +793,17 @@
     } else {
       const checkInBtn = document.getElementById('btnCheckInSelfie');
       const missedBox = document.getElementById('missedPhotoBox');
-      if (hasApprovedPerm) { missedBox.classList.add('hidden'); document.getElementById('myPermStatusBox').innerText = ''; }
-      else if (nowMins >= 570) { missedBox.classList.remove('hidden'); }
-      else { missedBox.classList.add('hidden'); }
+      if (nowMins >= 570) missedBox.classList.remove('hidden');
+      else missedBox.classList.add('hidden');
 
-      if (nowMins >= 840 && !hasApprovedPerm) { if (checkInBtn) checkInBtn.classList.add('hidden'); }
-      else { if (checkInBtn) checkInBtn.classList.remove('hidden'); }
-
-      if (res.todayPerm && !hasApprovedPerm) {
-        document.getElementById('myPermStatusBox').innerText = `फोटो Permission स्टेटस: ${res.todayPerm.status} (Witness: ${res.todayPerm.witnessName} - ${res.todayPerm.witnessReply})`;
+      if (nowMins >= 840 && !hasApprovedPerm) {
+        if (checkInBtn) checkInBtn.classList.add('hidden');
+      } else {
+        if (checkInBtn) checkInBtn.classList.remove('hidden');
+      }
+      if (res.todayPerm) {
+        document.getElementById('myPermStatusBox').innerText =
+          `फोटो परमिशन स्टेटस: ${res.todayPerm.status} (Witness: ${res.todayPerm.witnessName} - ${res.todayPerm.witnessReply})`;
       } else {
         document.getElementById('myPermStatusBox').innerText = '';
       }
@@ -869,8 +845,12 @@
         </div>
       </div>`).join('');
 
-    if (incHtml) { document.getElementById('staffApprovalsForMe').classList.remove('hidden'); document.getElementById('incomingList').innerHTML = incHtml; }
-    else { document.getElementById('staffApprovalsForMe').classList.add('hidden'); }
+    if (incHtml) {
+      document.getElementById('staffApprovalsForMe').classList.remove('hidden');
+      document.getElementById('incomingList').innerHTML = incHtml;
+    } else {
+      document.getElementById('staffApprovalsForMe').classList.add('hidden');
+    }
 
     const myDuties = (res.leaves || []).filter(l => l.coverEmpId === currentUser.empId && !String(l.finalStatus || '').includes('Rejected'));
     document.getElementById('myBackupDutiesList').innerHTML = myDuties.length
@@ -896,9 +876,17 @@
         const dIso = `${res.monthData.month}-${String(d).padStart(2,'0')}`;
         const isFuture = dIso > isoDate;
         const c = r.days[d] || '';
-        const cls = c === '1' ? 'cal-green' : (c === '50'||c==='70'||c==='100' ? 'cal-yellow' : (c==='W' ? 'cal-blue' : (c==='0'||c==='200' ? 'cal-red' : '')));
-        if (isFuture) ch += `<div class="cal-day" style="opacity:0.4; cursor:not-allowed; background:#f1f5f9;">${d}</div>`;
-        else ch += `<div class="cal-day ${cls} ${dIso===isoDate?'cal-today':''}" onclick="openDayLog(${d},'${dIso}')">${d}</div>`;
+        const rm = (r.dayRemarks && r.dayRemarks[d]) ? String(r.dayRemarks[d]) : '';
+        let cls = '';
+        if (c === 'W') cls = 'cal-yellow';
+        else if (c === '0') cls = 'cal-orange';
+        else if (c === '50' || c === '70' || c === '100' || c === '200') cls = 'cal-red';
+        else if (c === '1') cls = rm.includes('Ushir Hoil Free') ? 'cal-purple' : 'cal-green';
+        if (isFuture) {
+          ch += `<div class="cal-day" style="opacity:0.4; cursor:not-allowed; background:#f1f5f9;">${d}</div>`;
+        } else {
+          ch += `<div class="cal-day ${cls} ${dIso===isoDate?'cal-today':''}" onclick="openDayLog(${d},'${dIso}')">${d}</div>`;
+        }
       }
       document.getElementById('staffCalGrid').innerHTML = ch;
     }
@@ -924,10 +912,10 @@
     const fine = (r.fineDetails || []).find(f => f.date === dIso);
     document.getElementById('dayLogTitle').innerText = `दि. ${dIso} चा लॉग`;
     document.getElementById('dayLogBody').innerHTML = `
-      <p><b>स्टेटस:</b> ${code === '1' ? 'Present' : code === 'W' ? 'Week Off' : code === '0' ? 'Leave / Absent' : code}</p>
+      <p><b>स्टेटस:</b> ${code === '1' ? 'Present' : code === 'W' ? 'Week Off' : code === '0' ? 'Leave' : code}</p>
       <p><b>Check-in:</b> ${pIn ? `${pIn.time} (${pIn.gps})` : 'Pending'}</p>
       <p><b>Check-out:</b> ${pOut ? `${pOut.time} (${pOut.gps})` : 'Pending'}</p>
-      ${late ? `<p><b>उशीर निरोप:</b> उशीर होईल (${late.time})</p>` : ''}
+      <p><b>उशीर निरोप:</b> ${late ? `${late.type} (${late.time})` : 'नाही'}</p>
       <p><b>दंड:</b> ${fine ? `₹${fine.amount} (${fine.reason})` : '₹0'}</p>
       <p><b>रिमार्क/कारण:</b> ${rm}</p>
       <div class="photo-pair">
@@ -938,12 +926,14 @@
   }
 
   async function handleCheckoutClick() {
-    if (cache?.tomorrowBirthdays && cache.tomorrowBirthdays.length) alert(`🎉 उद्या ${cache.tomorrowBirthdays.join(', ')} चा वाढदिवस (Birthday) आहे!`);
+    if (cache?.tomorrowBirthdays && cache.tomorrowBirthdays.length) {
+      alert(`🎉 उद्या ${cache.tomorrowBirthdays.join(', ')} चा वाढदिवस (Birthday) आहे!`);
+    }
     const hr = new Date().getHours();
     if (hr < 20 && !(cache?.myEarlyOut && cache.myEarlyOut.status === 'Approved')) {
       const reason = prompt('रात्री ८:०० च्या आधी Check-out साठी कारण लिहा (HR Approval साठी):');
       if (!reason || !reason.trim()) return;
-      const r = await apiCall({ action:'submitEarlyOut', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, reason:reason.trim() }, 'HR कडे Permission पाठवत आहे...');
+      const r = await apiCall({ action:'submitEarlyOut', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, reason:reason.trim() }, 'HR कडे परवानगी पाठवत आहे...');
       alert(r.message); initAfterLogin(true);
       return;
     }
@@ -958,21 +948,19 @@
   }
   function onCameraFilePicked() {
     if (!document.getElementById('selfieInput').files.length) return;
-    if (currentSelfieType === 'OUT') document.getElementById('uploadOutBtn').classList.remove('hidden');
-    else {
+    if (currentSelfieType === 'OUT') {
+      document.getElementById('uploadOutBtn').classList.remove('hidden');
+    } else {
       document.getElementById('uploadSelfieBtn').classList.remove('hidden');
-      if (cameraClick && cameraClick.mins > 575) document.getElementById('carBlameBox').classList.remove('hidden');
-      else document.getElementById('carBlameBox').classList.add('hidden');
+      if (cameraClick && cameraClick.mins > 575) {
+        document.getElementById('carBlameBox').classList.remove('hidden');
+      } else {
+        document.getElementById('carBlameBox').classList.add('hidden');
+      }
     }
   }
-
-  // --- UPDATED: Capture exact time at the moment "Attendance अपलोड करा" is clicked ---
   async function compressAndUploadSelfie(type) {
     const f = document.getElementById('selfieInput').files[0]; if (!f) return;
-    const now = new Date();
-    const clickTimeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-    const clickMins = now.getHours() * 60 + now.getMinutes();
-
     showLoader('GPS व सेल्फी अपलोड होत आहे...');
     const gps = await getLiveGPS();
     let dist = '', nearestBranch = currentUser.branch;
@@ -986,7 +974,7 @@
         c.getContext('2d').drawImage(img,0,0,c.width,c.height);
         const r = await apiCall({
           action:'uploadSelfie', type, empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch,
-          clickTimeStr: clickTimeStr, clickMins: clickMins,
+          clickTimeStr:cameraClick?.timeStr, clickMins:cameraClick?.mins,
           carBlameEmpId:carBlame[0], carBlameName:carBlame[1],
           gpsDist:dist, nearestBranch, base64Data:c.toDataURL('image/jpeg',0.45)
         });
@@ -999,10 +987,12 @@
     const f = document.getElementById('reqFromDate').value;
     const tEl = document.getElementById('reqToDate');
     if (!f) return;
-    tEl.value = f; tEl.min = f;
+    tEl.value = f;
+    tEl.min = f;
     document.getElementById('leaveWarningBox').classList.add('hidden');
     document.getElementById('leaveSubmitBtn').disabled = false;
   }
+
   function validateToDate() { const f=document.getElementById('reqFromDate'), t=document.getElementById('reqToDate'); if(t.value<f.value) t.value=f.value; }
 
   function toggleNext3WeekOffs() {
@@ -1010,13 +1000,16 @@
     const box = document.getElementById('swapDatesContainer');
     box.classList.toggle('hidden', !chk);
     if (!chk) { box.innerHTML = ''; return; }
+
     const dt = new Date(); dt.setDate(dt.getDate() + 1);
     let found = 0;
     let h = `<div style="font-size:12px; font-weight:800; margin-bottom:6px;">पुढील ३ Week Off पैकी कोणत्या Week Off ला येणार आहे ते टिक करा:</div>`;
     while (found < 3) {
       if (dt.toLocaleDateString('en-US', { weekday: 'long' }) === currentUser.weekOff) {
         const iso = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
-        h += `<label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; margin-bottom:4px;"><input type="checkbox" name="swapChk" value="${iso}" style="width:auto;"> ${iso} (${currentUser.weekOff})</label>`;
+        h += `<label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; margin-bottom:4px;">
+          <input type="checkbox" name="swapChk" value="${iso}" style="width:auto;"> ${iso} (${currentUser.weekOff})
+        </label>`;
         found++;
       }
       dt.setDate(dt.getDate() + 1);
@@ -1029,12 +1022,16 @@
     const t = document.getElementById('reqToDate').value || f;
     const reason = document.getElementById('reqLeaveReason').value.trim();
     if (!f || !reason) return alert('तारीख आणि कारण लिहा!');
+
     const now = new Date();
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const diffDays = Math.round((new Date(f + 'T00:00:00') - today) / 86400000);
     const nowMins = now.getHours() * 60 + now.getMinutes();
+
     if (diffDays < 0) return alert('मागील तारखेची सुट्टीची रिक्वेस्ट पाठवता येत नाही!');
-    if (diffDays === 0 && nowMins >= 570) return alert('आजच्या दिवशी सकाळी 09:30 नंतर apply होत नाही!');
+    if (diffDays === 0 && nowMins >= 570) {
+      return alert('आजच्या दिवशी सकाळी 09:30 नंतर apply होत नाही!');
+    }
 
     const res = await apiCall({ action:'checkLeaveConflicts', branch:currentUser.branch, fromDate:f, toDate:t, empId:currentUser.empId }, 'Branchwise S1/S2 तपासत आहे...');
     const opts = [];
@@ -1045,32 +1042,79 @@
         if (!woByBr[s.branch]) woByBr[s.branch] = [];
         woByBr[s.branch].push(`${s.name}${s.category ? ' (' + s.category + ')' : ''}`);
       });
-      const woHtml = Object.keys(woByBr).length ? Object.keys(woByBr).map(br => `<div>• <b>${br} (Week Off):</b> ${woByBr[br].join(', ')}</div>`).join('') : `<div>कोणाचाही Week Off नाही.</div>`;
-      const absHtml = (c.absentStaff || []).length ? `<div style="margin-top:6px; padding:8px; background:#fee2e2; color:#991b1b; border-radius:8px; font-weight:700;">⚠️ या दिवशी <b>${c.absentStaff.map(a => `${a.name} (${a.branch}${a.category ? ' - ' + a.category : ''})`).join(', ')}</b> यांची leave approved आहे.</div>` : '';
-      const clashHtml = (c.catClash || []).length ? `<div style="margin-top:6px; padding:8px; background:#fee2e2; color:#991b1b; border-radius:8px; font-weight:700;">⚠️ आठवण: तुमच्या ब्रांचमधील समान कॅटेगरी (${c.myCat}) चे स्टाफ:<br>${c.catClash.join('<br>')}</div>` : '';
-      return `<div style="padding:8px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:8px;"><div style="font-weight:800; color:#1e293b; margin-bottom:4px;">📅 ${c.displayDate}</div>${woHtml}${absHtml}${clashHtml}</div>`;
+
+      const woHtml = Object.keys(woByBr).length
+        ? Object.keys(woByBr).map(br => `<div>• <b>${br} (Week Off):</b> ${woByBr[br].join(', ')}</div>`).join('')
+        : `<div>कोणाचाही Week Off नाही.</div>`;
+
+      const absHtml = (c.absentStaff || []).length
+        ? `<div style="margin-top:6px; padding:8px; background:#fee2e2; color:#991b1b; border-radius:8px; font-weight:700;">
+            ⚠️ या दिवशी <b>${c.absentStaff.map(a => `${a.name} (${a.branch}${a.category ? ' - ' + a.category : ''})`).join(', ')}</b> यांची leave approved आहे.<br>
+            तुम्ही वेगळा दिवस निवडा किंवा खूप important असेल तर request पाठवून HR ला कॉल करा.
+          </div>`
+        : '';
+
+      const clashHtml = (c.catClash || []).length
+        ? `<div style="margin-top:6px; padding:8px; background:#fee2e2; color:#991b1b; border-radius:8px; font-weight:700;">
+            ⚠️ आठवण: तुमच्या ब्रांचमधील समान कॅटेगरी (${c.myCat}) चे स्टाफ:<br>${c.catClash.join('<br>')}<br>
+            एकाच दिवशी २ ${c.myCat} ला सुट्टी शक्यतो दिली जात नाही.
+          </div>`
+        : '';
+
+      return `<div style="padding:8px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:8px;">
+        <div style="font-weight:800; color:#1e293b; margin-bottom:4px;">📅 ${c.displayDate}</div>
+        ${woHtml}${absHtml}${clashHtml}
+      </div>`;
     }).join('');
-    document.getElementById('coverStaffSelect').innerHTML = `<option value="None|None">-- Select --</option>` + opts.map(o => o.bookedBy ? `<option value="" disabled>🔒 ${o.name} (${o.branch}) — Already ${o.bookedStatus} (${o.bookedBy})</option>` : `<option value="${o.empId}|${o.name}">${o.name} (${o.branch}${o.category ? ' - ' + o.category : ''})</option>`).join('');
+
+    document.getElementById('coverStaffSelect').innerHTML =
+      `<option value="None|None">-- Select --</option>` +
+      opts.map(o => {
+        if (o.bookedBy) {
+          return `<option value="" disabled>🔒 ${o.name} (${o.branch}) — Already ${o.bookedStatus} (${o.bookedBy})</option>`;
+        }
+        return `<option value="${o.empId}|${o.name}">${o.name} (${o.branch}${o.category ? ' - ' + o.category : ''})</option>`;
+      }).join('');
+
     document.getElementById('conflictModal').classList.remove('hidden');
   }
 
   async function confirmLeaveSubmit() {
     const cov = (document.getElementById('coverStaffSelect').value||'None|None').split('|');
     const swapDates = Array.from(document.querySelectorAll('input[name="swapChk"]:checked')).map(c => c.value);
-    const f = document.getElementById('reqFromDate').value, t = document.getElementById('reqToDate').value || f, reason = document.getElementById('reqLeaveReason').value.trim();
+    const f = document.getElementById('reqFromDate').value;
+    const t = document.getElementById('reqToDate').value || f;
+    const reason = document.getElementById('reqLeaveReason').value.trim();
     document.getElementById('conflictModal').classList.add('hidden');
-    const r = await apiCall({ action:'submitLeave', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, fromDate:f, toDate:t, reason, adjustWeekOff:document.getElementById('chkSwap').checked, swapWorkDates:swapDates, coverEmpId:cov[0], coverStaff:cov[1] }, 'पाठवत आहे...');
+
+    const r = await apiCall({
+      action:'submitLeave',
+      empId:currentUser.empId,
+      name:currentUser.name,
+      branch:currentUser.branch,
+      fromDate:f,
+      toDate:t,
+      reason:reason,
+      adjustWeekOff:document.getElementById('chkSwap').checked,
+      swapWorkDates:swapDates,
+      coverEmpId:cov[0],
+      coverStaff:cov[1]
+    }, 'पाठवत आहे...');
+
     alert(r.message);
     if (r.success) {
       const baseUrl = window.location.origin + window.location.pathname;
-      if (cov[0] && cov[0] !== 'None') {
+      const hasCover = cov[0] && cov[0] !== 'None';
+      if (hasCover) {
         const covEmp = (allEmployeesList || []).find(e => e.empId === cov[0]);
         let mob = (covEmp && covEmp.mobile) ? String(covEmp.mobile).replace(/\D/g, '') : '';
         if (mob.length === 10) mob = '91' + mob;
-        const waText = `*सुट्टी कव्हर Request (Backup Request)*\n${currentUser.name} ला दि. ${f}${t !== f ? ' ते ' + t : ''} रोजी सुट्टी पाहिजे आहे.\nकारण: ${reason}\n\nत्याच्या जागी तुम्हाला यायला सांगितले आहे:\n${baseUrl}?tab=stTabHome`;
+        const appLink = `${baseUrl}?tab=stTabHome`;
+        const waText = `*सुट्टी कव्हर विनंती (Backup Request)*\n${currentUser.name} ला दि. ${f}${t !== f ? ' ते ' + t : ''} रोजी सुट्टी पाहिजे आहे.\nकारण: ${reason}\n\nत्याच्या जागी तुम्हाला यायला सांगितले आहे. कृपया खालील लिंकवरून 'हो' किंवा 'नाही' कळवा:\n${appLink}`;
         window.open(`https://wa.me/${mob}?text=` + encodeURIComponent(waText), '_blank');
       } else {
-        const waText = `*नवीन सुट्टीची Request (Leave Request)*\nनाव: ${currentUser.name} (${currentUser.branch})\nतारीख: ${f}${t !== f ? ' ते ' + t : ''}\nकारण: ${reason}\n\nApprovalसाठी येथे क्लिक करा:\n${baseUrl}?tab=mgrTabApprovals`;
+        const appLink = `${baseUrl}?tab=mgrTabApprovals`;
+        const waText = `*नवीन सुट्टीची विनंती (Leave Request)*\nनाव: ${currentUser.name} (${currentUser.branch})\nतारीख: ${f}${t !== f ? ' ते ' + t : ''}\nकारण: ${reason}\n\nमंजुरीसाठी येथे क्लिक करा:\n${appLink}`;
         window.open('https://wa.me/918087553421?text=' + encodeURIComponent(waText), '_blank');
       }
     }
@@ -1082,39 +1126,69 @@
     const r = await apiCall({ action:'coverReplyLeave', reqId, reply }, 'उत्तर सेव्ह होत आहे...');
     alert(r.message);
     if (r.success) {
-      const waText = `*सुट्टी कव्हर उत्तर (HR साठी)*\n${reqName} (${reqBranch}) ला दि. ${fDate} रोजी सुट्टी पाहिजे आहे आणि त्याच्या जागी मला (${currentUser.name}) यायला सांगितले आहे.\n\nमाझे उत्तर: ${reply==='Yes'?'मी यायला तयार आहे ✅':'मी येऊ शकत नाही ❌'}\n${window.location.origin + window.location.pathname}?tab=mgrTabApprovals`;
+      const baseUrl = window.location.origin + window.location.pathname;
+      const appLink = `${baseUrl}?tab=mgrTabApprovals`;
+      const statusTxt = reply === 'Yes'
+        ? `मी यायला *तयार आहे (Approve)* ✅`
+        : `मी येऊ शकत *नाही (Reject)* ❌`;
+      const waText = `*सुट्टी कव्हर उत्तर (HR साठी)*\n${reqName} (${reqBranch}) ला दि. ${fDate} रोजी सुट्टी पाहिजे आहे आणि त्याच्या जागी मला (${currentUser.name}) यायला सांगितले आहे.\n\nमाझे उत्तर: ${statusTxt}\n\nमंजुरीसाठी येथे क्लिक करा:\n${appLink}`;
       window.open('https://wa.me/918087553421?text=' + encodeURIComponent(waText), '_blank');
     }
-    document.getElementById('tile_' + reqId)?.remove(); initAfterLogin(true);
+    document.getElementById('tile_' + reqId)?.remove();
+    initAfterLogin(true);
   }
 
-  async function replyCar(cId, reply) { const r = await apiCall({ action:'replyCarVerify', cId, reply }, 'सेव्ह होत आहे...'); alert(r.message); document.getElementById('car_' + cId)?.remove(); initAfterLogin(true); }
-  async function actCarMgr(cId, chargeWho) { const r = await apiCall({ action:'mgrResolveCar', cId, chargeWho }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
+  async function replyCar(cId, reply) {
+    const r = await apiCall({ action:'replyCarVerify', cId, reply }, 'सेव्ह होत आहे...');
+    alert(r.message);
+    document.getElementById('car_' + cId)?.remove();
+    initAfterLogin(true);
+  }
+
+  async function actCarMgr(cId, chargeWho) {
+    const r = await apiCall({ action:'mgrResolveCar', cId, chargeWho }, 'सेव्ह होत आहे...');
+    alert(r.message);
+    initAfterLogin(true);
+  }
 
   async function submitPhotoPerm() {
     const w = (document.getElementById('permWitness').value || '').split('|');
     if (!w[0]) return alert('कृपया Eye Witness निवडा!');
-    const d = document.getElementById('permDate').value, rsn = document.getElementById('permReason').value.trim();
-    const r = await apiCall({ action:'submitPhotoPerm', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, date:d, witnessEmpId:w[0], witnessName:w[1], reason:rsn }, 'पाठवत आहे...');
+    const d = document.getElementById('permDate').value;
+    const rsn = document.getElementById('permReason').value.trim();
+    const r = await apiCall({
+      action: 'submitPhotoPerm',
+      empId: currentUser.empId,
+      name: currentUser.name,
+      branch: currentUser.branch,
+      date: d,
+      witnessEmpId: w[0],
+      witnessName: w[1],
+      reason: rsn
+    }, 'पाठवत आहे...');
     alert(r.message);
     if (r.success) {
       const covEmp = (allEmployeesList || []).find(e => e.empId === w[0]);
       let mob = (covEmp && covEmp.mobile) ? String(covEmp.mobile).replace(/\D/g, '') : '';
       if (mob.length === 10) mob = '91' + mob;
-      const waText = `*फोटो विसरला : Witness Req*\n${currentUser.name} चा दि. ${d} रोजी Check-in सेल्फी राहिला आहे.\nकारण: ${rsn || '-'}\n${window.location.origin + window.location.pathname}?tab=stTabHome`;
+      const appLink = `${window.location.origin + window.location.pathname}?tab=stTabHome`;
+      const waText = `*फोटो विसरला साक्षीदार विनंती*\n${currentUser.name} चा दि. ${d} रोजी Check-in सेल्फी राहिला आहे.\nकारण: ${rsn || '-'}\n\nकृपया खालील लिंकवरून 'हो' किंवा 'नाही' कळवा:\n${appLink}`;
       window.open(`https://wa.me/${mob}?text=` + encodeURIComponent(waText), '_blank');
     }
     initAfterLogin(true);
   }
 
   async function replyWitnessPerm(permId, reply, reqName, dStr, reqBranch) {
-    const r = await apiCall({ action:'witnessPhotoPerm', permId, reply }, 'सेव्ह होत आहे...');
+    const r = await apiCall({ action: 'witnessPhotoPerm', permId, reply }, 'सेव्ह होत आहे...');
     alert(r.message);
     if (r.success) {
-      const waText = `*फोटो Permission Witness उत्तर (HR साठी)*\n${reqName} (${reqBranch}) — दि. ${dStr}\nWitness: ${currentUser.name}\nउत्तर: ${reply==='Yes'?'हो, तो वेळेवर आला होता ✅':'नाही ❌'}\n${window.location.origin + window.location.pathname}?tab=mgrTabApprovals`;
+      const appLink = `${window.location.origin + window.location.pathname}?tab=mgrTabApprovals`;
+      const stTxt = reply === 'Yes' ? 'हो, तो वेळेवर आला होता ✅' : 'नाही ❌';
+      const waText = `*फोटो परमिशन साक्षीदार उत्तर (HR साठी)*\n${reqName} (${reqBranch}) — दि. ${dStr}\nसाक्षीदार: ${currentUser.name}\nउत्तर: ${stTxt}\n\nमंजुरीसाठी येथे क्लिक करा:\n${appLink}`;
       window.open('https://wa.me/918087553421?text=' + encodeURIComponent(waText), '_blank');
     }
-    document.getElementById('perm_' + permId)?.remove(); initAfterLogin(true);
+    document.getElementById('perm_' + permId)?.remove();
+    initAfterLogin(true);
   }
 
   function renderEmpTable() {
@@ -1128,25 +1202,11 @@
 
   function renderAdminLeaves(l) { document.getElementById('hrLeaveList').innerHTML = (l||[]).map(x=>`<div class="appr-card"><div class="appr-head"><span>${x.name}</span><span>${x.hrStatus}</span></div><div class="appr-meta">${x.fromDate} • ${x.reason}</div>${x.hrStatus==='Pending'?`<button class="ok" onclick="actLeave('${x.reqId}','Admin','Approved')">Approve</button>`:''}</div>`).join('')||'नाही.'; }
   function renderAdminPerms(p) {
-    const pending = (p || []).filter(x => x.status === 'Pending');
-    document.getElementById('adminPermList').innerHTML = pending.map(x=>`
-      <div class="appr-card" id="ad_perm_${x.permId}"><div class="appr-head"><span>${x.name}</span><span class="badge badge-yellow" id="ad_perm_badge_${x.permId}">Pending</span></div>
+    document.getElementById('adminPermList').innerHTML = (p||[]).map(x=>`
+      <div class="appr-card"><div class="appr-head"><span>${x.name}</span><span class="badge ${x.status==='Approved'?'badge-green':(x.status==='Rejected'?'badge-red':'badge-yellow')}">${x.status}</span></div>
       <div class="appr-meta">${x.date} • Witness: <b>${x.witnessName}</b> (${x.witnessReply})${x.reason ? `<br>कारण: ${x.reason}` : ''}</div>
-      <div class="appr-actions" id="ad_perm_acts_${x.permId}"><button type="button" class="ok" onclick="actPermSmooth('${x.permId}','Approved','ad')">Approve</button><button type="button" class="danger" onclick="actPermSmooth('${x.permId}','Rejected','ad')">Reject</button></div></div>`).join('')||'कोणतीही Pending फोटो Request नाही.';
+      ${x.status==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actPerm('${x.permId}','Approved')">Approve</button><button type="button" class="danger" onclick="actPerm('${x.permId}','Rejected')">Reject</button></div>` : ''}</div>`).join('')||'नाही.';
   }
-
-  // --- NEW: Smooth Approve/Reject (hides buttons immediately, updates badge, saves in background without spinner/refresh) ---
-  async function actPermSmooth(id, decision, prefix) {
-    const actsEl = document.getElementById(`${prefix}_perm_acts_${id}`);
-    if (actsEl) actsEl.remove();
-    const badgeEl = document.getElementById(`${prefix}_perm_badge_${id}`);
-    if (badgeEl) {
-      badgeEl.innerText = decision;
-      badgeEl.className = 'badge ' + (decision === 'Approved' ? 'badge-green' : 'badge-red');
-    }
-    await apiCall({ action:'processPhotoPerm', permId:id, decision }, '');
-  }
-
   async function sendLateInfo() { const r = await apiCall({ action:'submitLate', empId:currentUser.empId, name:currentUser.name }, 'नोंद होत आहे...'); alert(r.message); initAfterLogin(true); }
   async function submitWoWork() { const r = await apiCall({ action:'submitWeekOffWork', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
   async function submitGrievance() { const r = await apiCall({ action:'submitGrievance', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, subject:document.getElementById('grievSub').value, message:document.getElementById('grievMsg').value }, 'पाठवत आहे...'); alert(r.message); initAfterLogin(true); }
@@ -1154,9 +1214,12 @@
   async function actLeave(reqId, role, decision) {
     const r = await apiCall({ action:'processLeave', reqId, role, decision }, 'सेव्ह होत आहे...');
     alert(r.message);
-    if (r.openWA && r.waText) window.open('https://wa.me/?text=' + encodeURIComponent(r.waText), '_blank');
+    if (r.openWA && r.waText) {
+      window.open('https://wa.me/?text=' + encodeURIComponent(r.waText), '_blank');
+    }
     initAfterLogin(true);
   }
+  async function actPerm(id, decision) { const r = await apiCall({ action:'processPhotoPerm', permId:id, decision }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
   async function actEarly(id, decision) { const r = await apiCall({ action:'processEarlyOut', eId:id, decision }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
 </script>
 </body>
