@@ -9,55 +9,68 @@
   <style>
     :root { --primary:#e11d48; --bg:#f8fafc; --card:#fff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; }
     * { box-sizing:border-box; font-family:'Inter','Segoe UI',sans-serif; -webkit-tap-highlight-color:transparent; }
-    body { margin:0; background:var(--bg); color:var(--text); font-size:14px; padding-bottom:84px; overflow-x:hidden; }
+    body { margin:0; background:var(--bg); color:var(--text); font-size:14px; padding-bottom:86px; overflow-x:hidden; }
 
-    .hero-header { background:linear-gradient(135deg,#e11d48 0%,#f43f5e 55%,#fb7185 100%); color:#fff; padding:14px 16px 26px; border-bottom-left-radius:26px; border-bottom-right-radius:26px; box-shadow:0 8px 24px rgba(225,29,72,0.28); }
+    .hero-header { background:linear-gradient(135deg,#e11d48 0%,#f43f5e 55%,#fb7185 100%); color:#fff; padding:14px 16px 26px; border-bottom-left-radius:26px; border-bottom-right-radius:26px; box-shadow:0 8px 24px rgba(225,29,72,0.25); }
     .hero-top { display:flex; justify-content:space-between; align-items:center; }
     .brand { display:flex; align-items:center; gap:10px; }
-    .menu-btn { background:rgba(255,255,255,0.22); border:1px solid rgba(255,255,255,0.35); color:#fff; width:38px; height:38px; border-radius:12px; font-size:18px; padding:0; min-height:38px; }
-    .avatar-chip { background:rgba(255,255,255,0.95); color:#0f172a; padding:5px 12px 5px 6px; border-radius:999px; font-size:11px; font-weight:700; display:flex; align-items:center; gap:6px; }
+    .menu-btn { background:rgba(255,255,255,0.22); border:1px solid rgba(255,255,255,0.35); color:#fff; width:38px; height:38px; border-radius:12px; font-size:18px; padding:0; min-height:38px; box-shadow:none; }
+    .avatar-chip { background:rgba(255,255,255,0.95); color:#0f172a; padding:5px 12px 5px 6px; border-radius:999px; font-size:11px; font-weight:700; display:flex; align-items:center; gap:6px; cursor:pointer; }
     .avatar-dot { width:24px; height:24px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; }
-    .hero-greet { margin-top:14px; display:flex; justify-content:space-between; align-items:center; }
+    .hero-greet { margin-top:14px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .hero-greet small { font-size:12px; opacity:0.9; display:block; }
-    .hero-greet h1 { margin:2px 0; font-size:20px; font-weight:800; }
+    .hero-greet h1 { margin:2px 0; font-size:19px; font-weight:800; }
     .hero-greet .emp-id { font-size:11px; opacity:0.92; font-weight:600; }
-    .hero-sun { font-size:40px; line-height:1; }
+    .sky-box { text-align:right; background:rgba(255,255,255,0.16); padding:6px 10px; border-radius:14px; border:1px solid rgba(255,255,255,0.25); }
+    .hero-sun { font-size:28px; line-height:1; }
+    .sky-date { font-size:10px; font-weight:700; opacity:0.95; margin-top:2px; white-space:nowrap; }
+
+    .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
+    .kpi-card { background:#fff; border-radius:14px; padding:10px 6px; text-align:center; border:1px solid #e2e8f0; box-shadow:0 3px 10px rgba(15,23,42,0.04); }
+    .kpi-num { font-size:19px; font-weight:800; line-height:1.1; }
+    .kpi-lbl { font-size:10px; font-weight:700; color:#64748b; margin-top:2px; }
+
+    .filter-pills { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; }
+    .pill-btn { background:#fff; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:999px; font-size:11px; font-weight:700; min-height:30px; box-shadow:none; flex:0 0 auto; }
+    .pill-btn.active { background:#1e293b; color:#fff; border-color:#1e293b; }
 
     .drawer-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.5); z-index:200; }
     .drawer { position:fixed; top:0; left:0; bottom:0; width:260px; background:#fff; z-index:210; padding:18px 14px; display:flex; flex-direction:column; gap:8px; transform:translateX(-100%); transition:transform 0.25s ease; }
     .drawer.open { transform:translateX(0); }
     .drawer-head { background:linear-gradient(135deg,#e11d48,#fb7185); color:#fff; padding:16px; border-radius:16px; }
-    .drawer-item { background:#f8fafc; color:#0f172a; border:1px solid #e2e8f0; border-radius:12px; padding:11px 14px; text-align:left; font-weight:700; font-size:13px; box-shadow:none; }
+    .drawer-item { background:#f8fafc; color:#0f172a; border:1px solid #e2e8f0; border-radius:12px; padding:11px 14px; text-align:left; font-weight:700; font-size:13px; box-shadow:none; display:flex; align-items:center; gap:8px; }
 
     .global-loader { position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:9999; color:#fff; font-weight:700; gap:10px; }
     .spinner { width:42px; height:42px; border:5px solid rgba(255,255,255,0.3); border-top-color:#fff; border-radius:50%; animation:spin 0.8s linear infinite; }
     @keyframes spin { to { transform:rotate(360deg); } }
 
     .container { max-width:1100px; margin:-14px auto 0; padding:0 12px; position:relative; z-index:10; }
-    .card { background:var(--card); border-radius:18px; padding:15px; box-shadow:0 6px 20px rgba(15,23,42,0.06); border:1px solid #f1f5f9; margin-bottom:12px; }
+    .card { background:var(--card); border-radius:18px; padding:14px; box-shadow:0 6px 20px rgba(15,23,42,0.05); border:1px solid #f1f5f9; margin-bottom:12px; }
     .card h3 { margin:0 0 10px; font-size:14px; font-weight:800; }
 
-    button { background:linear-gradient(180deg,#f43f5e,#e11d48); color:#fff; border:none; padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:700; font-size:13px; min-height:38px; box-shadow:0 4px 0 #9f1239; }
-    button:active { transform:translateY(3px); box-shadow:0 1px 0 #9f1239; }
-    button.sec { background:linear-gradient(180deg,#475569,#1e293b); box-shadow:0 4px 0 #0f172a; }
-    button.ok { background:linear-gradient(180deg,#22c55e,#16a34a); box-shadow:0 4px 0 #14532d; }
-    button.danger { background:linear-gradient(180deg,#ef4444,#dc2626); box-shadow:0 4px 0 #7f1d1d; }
+    button { background:linear-gradient(180deg,#f43f5e,#e11d48); color:#fff; border:none; padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:700; font-size:13px; min-height:38px; box-shadow:0 3px 0 #9f1239; }
+    button:active { transform:translateY(2px); box-shadow:0 1px 0 #9f1239; }
+    button.sec { background:linear-gradient(180deg,#475569,#1e293b); box-shadow:0 3px 0 #0f172a; }
+    button.ok { background:linear-gradient(180deg,#22c55e,#16a34a); box-shadow:0 3px 0 #14532d; }
+    button.danger { background:linear-gradient(180deg,#ef4444,#dc2626); box-shadow:0 3px 0 #7f1d1d; }
 
     input, select { padding:9px; border:1.5px solid #cbd5e1; border-radius:12px; font-size:13px; background:#fff; width:100%; }
-    .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:8px 4px; z-index:60; }
-    .nav-btn { background:transparent; color:var(--muted); border:none; padding:4px 6px; font-size:10.5px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:3px; box-shadow:none; min-height:auto; }
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:7px 4px 10px; z-index:60; }
+    .nav-btn { background:transparent; color:var(--muted); border:none; padding:4px 6px; font-size:10px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:3px; box-shadow:none; min-height:auto; position:relative; }
+    .nav-btn svg { width:20px; height:20px; stroke-width:2; }
     .nav-btn.active { color:var(--primary); }
+    .nav-badge { position:absolute; top:-2px; right:-4px; background:#dc2626; color:#fff; font-size:9px; font-weight:800; padding:1px 5px; border-radius:999px; min-width:16px; text-align:center; }
 
     .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; text-align:center; margin-top:8px; }
     .cal-hdr { font-size:11px; font-weight:800; color:#64748b; padding-bottom:4px; }
     .cal-day { padding:8px 0; border-radius:50%; font-size:12px; font-weight:700; border:2px solid #e2e8f0; cursor:pointer; }
-    .cal-green { border-color:#22c55e; color:#166534; background:#dcfce7; }
-    .cal-yellow { border-color:#f59e0b; color:#92400e; background:#fef3c7; }
+    .cal-green { border-color:#16a34a; color:#166534; background:#dcfce7; }
+    .cal-yellow { border-color:#eab308; color:#854d0e; background:#fef9c3; }
     .cal-red { border-color:#ef4444; color:#991b1b; background:#fee2e2; }
+    .cal-darkred { border-color:#991b1b; color:#fff; background:#b91c1c; }
     .cal-orange { border-color:#f97316; color:#9a3412; background:#ffedd5; }
     .cal-purple { border-color:#9333ea; color:#6b21a8; background:#f3e8ff; }
-    .cal-blue { border-color:#6366f1; color:#3730a3; background:#e0e7ff; }
-    .cal-today { box-shadow:0 0 0 3px #e11d48; font-weight:900; }
+    .cal-today { box-shadow:0 0 0 2px #0f172a; font-weight:900; }
     .legend { display:flex; flex-wrap:wrap; gap:8px; font-size:11px; margin-top:10px; justify-content:center; }
     .leg-dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:3px; }
 
@@ -65,29 +78,32 @@
     .sub-tabs button { flex:0 0 auto; font-size:11px; padding:7px 10px; min-height:32px; box-shadow:none; }
 
     .photo-pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
-    .photo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:8px; }
-    .photo-card { border:2px solid #e2e8f0; border-radius:12px; overflow:hidden; background:#fff; font-size:11px; text-align:center; }
-    .photo-card.red-alert { border:3px solid #dc2626; background:#fef2f2; }
-    .photo-card img { width:100%; height:125px; object-fit:cover; display:block; cursor:pointer; }
-    .photo-meta { padding:5px 6px; }
-    .photo-pending { height:125px; display:flex; align-items:center; justify-content:center; background:#f1f5f9; color:#64748b; font-weight:700; font-size:11px; }
+    .photo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .photo-card { border:1.5px solid #e2e8f0; border-radius:12px; overflow:hidden; background:#fff; font-size:10px; text-align:center; }
+    .photo-card.red-alert { border:2.5px solid #dc2626; background:#fef2f2; }
+    .photo-card img { width:100%; height:105px; object-fit:cover; display:block; cursor:pointer; }
+    .photo-meta { padding:5px 4px; line-height:1.25; }
+    .pending-chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+    .p-chip { background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; padding:3px 8px; border-radius:999px; font-size:10px; font-weight:700; }
 
-    .board-branch-card { background:#fff; border-radius:16px; overflow:hidden; margin-bottom:12px; border:1px solid #cbd5e1; }
-    .board-branch-hdr { background:#1e293b; color:#fff; padding:9px 14px; display:flex; justify-content:space-between; font-size:13px; font-weight:800; }
-    .staff-split-row { padding:10px 12px; border-top:1px solid #e2e8f0; }
-    .split-boxes { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
-    .day-box { padding:7px 9px; border-radius:10px; font-size:11px; font-weight:700; border:1px solid transparent; }
-    .box-tom-red, .box-today-r { background:#fee2e2; color:#991b1b; border-color:#fca5a5; }
-    .box-tom-orange, .box-today-o { background:#ffedd5; color:#c2410c; border-color:#fdba74; }
-    .box-tom-blue { background:#eff6ff; color:#1e40af; border-color:#93c5fd; }
-    .box-tom-green, .box-today-g { background:#dcfce7; color:#166534; border-color:#86efac; }
+    .board-branch-card { background:#fff; border-radius:14px; overflow:hidden; margin-bottom:10px; border:1px solid #cbd5e1; }
+    .board-branch-hdr { background:#1e293b; color:#fff; padding:7px 12px; display:flex; justify-content:space-between; font-size:12px; font-weight:800; }
+    .staff-compact-row { display:flex; justify-content:space-between; align-items:center; gap:6px; padding:7px 10px; border-top:1px solid #f1f5f9; font-size:11px; }
+    .staff-compact-name { font-weight:800; color:#0f172a; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .compact-badges { display:flex; gap:4px; flex:0 0 auto; }
+    .c-badge { padding:3px 7px; border-radius:8px; font-size:10px; font-weight:700; white-space:nowrap; }
+    .cb-green { background:#dcfce7; color:#166534; }
+    .cb-red { background:#fee2e2; color:#991b1b; }
+    .cb-orange { background:#ffedd5; color:#c2410c; }
+    .cb-yellow { background:#fef9c3; color:#854d0e; }
+    .cb-blue { background:#eff6ff; color:#1e40af; }
 
     .appr-card { border:1px solid #e2e8f0; border-left:5px solid #e11d48; border-radius:12px; padding:12px; margin-bottom:10px; background:#fff; }
     .appr-head { display:flex; justify-content:space-between; align-items:center; font-weight:800; margin-bottom:4px; }
     .appr-meta { font-size:12px; color:#475569; margin-bottom:8px; }
     .appr-actions { display:flex; gap:8px; }
 
-    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:10px; font-weight:700; }
     .badge-green { background:#dcfce7; color:#166534; }
     .badge-yellow { background:#fef3c7; color:#92400e; }
     .badge-red { background:#fee2e2; color:#991b1b; }
@@ -96,7 +112,7 @@
     .tile-pending { background:#fef3c7; color:#92400e; }
     .tile-rejected { background:#fee2e2; color:#991b1b; }
     .grid-wrap { overflow-x:auto; border:1px solid #cbd5e1; border-radius:12px; }
-    table.sheet { width:100%; border-collapse:collapse; font-size:12px; background:#fff; }
+    table.sheet { width:100%; border-collapse:collapse; font-size:11.5px; background:#fff; }
     table.sheet th, table.sheet td { border:1px solid #cbd5e1; padding:6px 7px; text-align:center; white-space:nowrap; }
     table.sheet thead th { background:#1e293b; color:#fff; }
     .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin-bottom:10px; }
@@ -113,8 +129,14 @@
 <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="closeDrawer()"></div>
 <div id="sideDrawer" class="drawer">
   <div class="drawer-head"><div style="font-size:16px;font-weight:800;" id="drawerName">GAJANAN SALES</div><div style="font-size:12px;" id="drawerMeta">HR & Attendance</div></div>
-  <button class="drawer-item" onclick="closeDrawer(); initAfterLogin(false);">🔄 डेटा रिफ्रेश करा</button>
-  <button class="drawer-item" onclick="closeDrawer(); doLogout();" style="color:#dc2626;">🚪 Logout</button>
+  <button class="drawer-item" onclick="closeDrawer(); initAfterLogin(false);">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+    डेटा रिफ्रेश करा
+  </button>
+  <button class="drawer-item" onclick="closeDrawer(); doLogout();" style="color:#dc2626;">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    Logout
+  </button>
 </div>
 
 <div id="imgModal" class="modal-overlay hidden" onclick="this.classList.add('hidden')">
@@ -136,13 +158,21 @@
 
 <div id="conflictModal" class="modal-overlay hidden">
   <div class="modal-box" onclick="event.stopPropagation()">
-    <h3 style="margin-top:0; color:#e11d48;">Branchwise Week Off व S1/S2 तपासा</h3>
+    <h3 style="margin-top:0; color:#e11d48;">प्रत्येक दिवसासाठी Backup निवडा</h3>
     <div id="conflictDetails" style="font-size:12px; margin-bottom:10px;"></div>
-    <select id="coverStaffSelect" style="margin:6px 0 12px;"></select>
     <div style="display:flex; gap:8px; justify-content:flex-end;">
       <button type="button" class="sec" onclick="document.getElementById('conflictModal').classList.add('hidden')">रद्द</button>
       <button type="button" onclick="confirmLeaveSubmit()">पाठवा</button>
     </div>
+  </div>
+</div>
+
+<div id="waMultiModal" class="modal-overlay hidden">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3 style="margin-top:0; color:#16a34a;">📲 WhatsApp मेसेज पाठवा</h3>
+    <p style="font-size:12px; color:#475569; margin-top:0;">प्रत्येक बटनावर टॅप करून त्या-त्या व्यक्तीला WhatsApp वर कळवा:</p>
+    <div id="waMultiList"></div>
+    <button type="button" class="sec" style="width:100%; margin-top:10px;" onclick="document.getElementById('waMultiModal').classList.add('hidden')">बंद करा</button>
   </div>
 </div>
 
@@ -156,7 +186,10 @@
   </div>
   <div id="heroGreetBox" class="hero-greet hidden">
     <div><small id="greetTime">Good Morning</small><h1 id="greetName">Welcome</h1><div class="emp-id" id="greetId">Employee ID: -</div></div>
-    <div class="hero-sun" id="greetIcon">☀️</div>
+    <div class="sky-box">
+      <div class="hero-sun" id="greetIcon">☀️</div>
+      <div class="sky-date" id="greetDate">-</div>
+    </div>
   </div>
 </div>
 
@@ -183,7 +216,7 @@
       <div id="selfieUploadBox">
         <button type="button" id="btnCheckInSelfie" class="ok" style="width:100%; margin-bottom:8px;" onclick="openCameraNow('IN')">📸 Check-in सेल्फी काढा</button>
         <div id="carBlameBox" class="hidden" style="margin-bottom:8px; background:#fff7ed; border:1px solid #fed7aa; padding:8px; border-radius:10px;">
-          <small style="font-weight:700; color:#9a3412; display:block; margin-bottom:4px;">Staff मधील इतर कोणामुळे उशीर झाला आहे का ? (तसे असल्यास फक्त एकाच जणाला दंड):</small>
+          <small style="font-weight:700; color:#9a3412; display:block; margin-bottom:4px;">Staff मधील इतर कोणामुळे उशीर झाला आहे का? (फक्त एकाच जणाला दंड):</small>
           <select id="carBlameSelect"><option value="None|None">-- मी स्वतः आलो / नाही --</option></select>
         </div>
         <button type="button" id="uploadSelfieBtn" class="hidden" style="width:100%;" onclick="compressAndUploadSelfie('IN')">हजेरी अपलोड करा</button>
@@ -239,11 +272,12 @@
       <div id="staffSummary"></div>
       <div id="staffCalGrid" class="cal-grid"></div>
       <div class="legend">
-        <span><i class="leg-dot" style="background:#22c55e;"></i>Present</span>
-        <span><i class="leg-dot" style="background:#ef4444;"></i>Late/दंड</span>
+        <span><i class="leg-dot" style="background:#16a34a;"></i>Present</span>
+        <span><i class="leg-dot" style="background:#ef4444;"></i>Late</span>
+        <span><i class="leg-dot" style="background:#b91c1c;"></i>Absent (₹200)</span>
         <span><i class="leg-dot" style="background:#f97316;"></i>Leave</span>
-        <span><i class="leg-dot" style="background:#f59e0b;"></i>Week Off</span>
-        <span><i class="leg-dot" style="background:#9333ea;"></i>उशीर निरोप (माफ)</span>
+        <span><i class="leg-dot" style="background:#eab308;"></i>Week Off</span>
+        <span><i class="leg-dot" style="background:#9333ea;"></i>उशीर माफ</span>
       </div>
     </div>
     <div class="card">
@@ -255,10 +289,7 @@
   </div>
 
   <div id="stTabDuties" class="hidden">
-    <div class="card">
-      <h3>माझ्या Backup ड्युटी (कोणाच्या जागी यायचे आहे)</h3>
-      <div id="myBackupDutiesList"></div>
-    </div>
+    <div class="card"><h3>माझ्या Backup ड्युटी</h3><div id="myBackupDutiesList"></div></div>
   </div>
 
   <div id="stTabGriev" class="hidden">
@@ -278,26 +309,51 @@
   </div>
 
   <div class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="stTabHome" onclick="showStaffTab('stTabHome',this)">🏠<span>होम</span></button>
-    <button type="button" class="nav-btn" data-tab="stTabLeave" onclick="showStaffTab('stTabLeave',this)">📅<span>सुट्टी</span></button>
-    <button type="button" class="nav-btn" data-tab="stTabReport" onclick="showStaffTab('stTabReport',this)">📊<span>रिपोर्ट</span></button>
-    <button type="button" class="nav-btn" data-tab="stTabDuties" onclick="showStaffTab('stTabDuties',this)">🔁<span>कव्हर</span></button>
-    <button type="button" class="nav-btn" data-tab="stTabGriev" onclick="showStaffTab('stTabGriev',this)">💬<span>तक्रार</span></button>
-    <button type="button" class="nav-btn" data-tab="stTabProfile" onclick="showStaffTab('stTabProfile',this)">👤<span>Profile</span></button>
+    <button type="button" class="nav-btn active" data-tab="stTabHome" onclick="showStaffTab('stTabHome',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg><span>होम</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="stTabLeave" onclick="showStaffTab('stTabLeave',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>सुट्टी</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="stTabReport" onclick="showStaffTab('stTabReport',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>रिपोर्ट</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="stTabDuties" onclick="showStaffTab('stTabDuties',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>कव्हर</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="stTabGriev" onclick="showStaffTab('stTabGriev',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>तक्रार</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="stTabProfile" onclick="showStaffTab('stTabProfile',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg><span>Profile</span>
+    </button>
   </div>
 </div>
 
 <!-- ================= MANAGER / HR VIEW ================= -->
 <div id="managerView" class="container hidden">
   <div id="mgrTabBoard">
-    <div class="card"><h3>आज आणि उद्याचा ब्रँच स्टाफ</h3><div id="mgrBoardTable"></div></div>
+    <div id="mgrKpiRow" class="kpi-grid"></div>
+    <div class="filter-pills" id="mgrBoardPills">
+      <button type="button" class="pill-btn active" onclick="setBranchFilter('All', this)">All</button>
+      <button type="button" class="pill-btn" onclick="setBranchFilter('Main Branch', this)">Main Branch</button>
+      <button type="button" class="pill-btn" onclick="setBranchFilter('Tembhurni', this)">Tembhurni</button>
+      <button type="button" class="pill-btn" onclick="setBranchFilter('Post Road', this)">Post Road</button>
+    </div>
+    <div id="mgrBoardTable"></div>
     <div id="mgrWeekOffCard" class="card hidden"><h3>आज Week Off असलेले स्टाफ (निर्णय घ्या)</h3><div id="mgrWeekOffBox"></div></div>
     <div id="mgrTickCard" class="card hidden"><h3>दैनिक हजेरी (ब्रांच निवडा)</h3><div id="mgrTickBox"></div></div>
   </div>
 
   <div id="mgrTabPhotos" class="hidden">
-    <div class="card"><h3>आजचे Check-in फोटो</h3><div id="mgrInGrid" class="photo-grid"></div></div>
-    <div class="card"><h3>आजचे Check-out फोटो</h3><div id="mgrOutGrid" class="photo-grid"></div></div>
+    <div class="filter-pills" id="mgrPhotoPills">
+      <button type="button" class="pill-btn active" onclick="setBranchFilter('All', this)">All</button>
+      <button type="button" class="pill-btn" onclick="setBranchFilter('Main Branch', this)">Main Branch</button>
+      <button type="button" class="pill-btn" onclick="setBranchFilter('Tembhurni', this)">Tembhurni</button>
+      <button type="button" class="pill-btn" onclick="setBranchFilter('Post Road', this)">Post Road</button>
+    </div>
+    <div class="card"><h3>आजचे Check-in फोटो</h3><div id="mgrInGrid"></div></div>
+    <div class="card"><h3>आजचे Check-out फोटो</h3><div id="mgrOutGrid"></div></div>
     <div class="card">
       <button type="button" class="sec" style="width:100%;" onclick="document.getElementById('mgrOldPhotos').classList.toggle('hidden')">मागील तारखेचे फोटो पहा</button>
       <div id="mgrOldPhotos" class="photo-grid hidden" style="margin-top:10px;"></div>
@@ -330,28 +386,46 @@
       <button type="button" id="btnMgrRepGriev" class="sec" onclick="switchReportSub('mgr', 'griev')">तक्रारी</button>
     </div>
     <div id="mgrRepBox_month" class="card"><h3>मासिक हजेरी व दंड रिपोर्ट</h3><div class="grid-wrap" id="mgrFineSum"></div></div>
-    <div id="mgrRepBox_leave" class="card hidden"><h3>मंजूर / सर्व सुट्टी रिपोर्ट (Week Off Swap व Backup सह)</h3><div class="grid-wrap" id="mgrRepLeaveTbl"></div></div>
-    <div id="mgrRepBox_photo" class="card hidden"><h3>फोटो विसरला रिपोर्ट (Witness व HR सह)</h3><div class="grid-wrap" id="mgrRepPhotoTbl"></div></div>
+    <div id="mgrRepBox_leave" class="card hidden"><h3>मंजूर / सर्व सुट्टी रिपोर्ट</h3><div class="grid-wrap" id="mgrRepLeaveTbl"></div></div>
+    <div id="mgrRepBox_photo" class="card hidden"><h3>फोटो विसरला रिपोर्ट</h3><div class="grid-wrap" id="mgrRepPhotoTbl"></div></div>
     <div id="mgrRepBox_late" class="card hidden"><h3>उशीर होईल निरोप रिपोर्ट</h3><div class="grid-wrap" id="mgrRepLateTbl"></div></div>
     <div id="mgrRepBox_early" class="card hidden"><h3>लवकर Check-out रिपोर्ट</h3><div class="grid-wrap" id="mgrRepEarlyTbl"></div></div>
     <div id="mgrRepBox_car" class="card hidden"><h3>कार / बाईक लेट रिपोर्ट</h3><div class="grid-wrap" id="mgrRepCarTbl"></div></div>
-    <div id="mgrRepBox_griev" class="card hidden"><h3>तक्रारी (Grievances) रिपोर्ट</h3><div class="grid-wrap" id="mgrRepGrievTbl"></div></div>
+    <div id="mgrRepBox_griev" class="card hidden"><h3>तक्रारी रिपोर्ट</h3><div class="grid-wrap" id="mgrRepGrievTbl"></div></div>
   </div>
 
   <div class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="mgrTabBoard" onclick="showMgrTab('mgrTabBoard',this)">📋<span>बोर्ड</span></button>
-    <button type="button" class="nav-btn" data-tab="mgrTabPhotos" onclick="showMgrTab('mgrTabPhotos',this)">📸<span>फोटो</span></button>
-    <button type="button" class="nav-btn" data-tab="mgrTabApprovals" onclick="showMgrTab('mgrTabApprovals',this)">✅<span>मंजुरी</span></button>
-    <button type="button" class="nav-btn" data-tab="mgrTabFine" onclick="showMgrTab('mgrTabFine',this)">📊<span>रिपोर्ट</span></button>
+    <button type="button" class="nav-btn active" data-tab="mgrTabBoard" onclick="showMgrTab('mgrTabBoard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Dashboard</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="mgrTabPhotos" onclick="showMgrTab('mgrTabPhotos',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>फोटो</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="mgrTabApprovals" onclick="showMgrTab('mgrTabApprovals',this)">
+      <span id="mgrApprBadge" class="nav-badge hidden">0</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Approval</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="mgrTabFine" onclick="showMgrTab('mgrTabFine',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>रिपोर्ट</span>
+    </button>
   </div>
 </div>
 
 <!-- ================= ADMIN VIEW ================= -->
 <div id="adminView" class="container hidden">
-  <div id="adTabGrid"><div class="card"><h3>आज आणि उद्याचा ब्रँच स्टाफ</h3><div id="adBoardTable"></div></div></div>
+  <div id="adTabGrid">
+    <div id="adKpiRow" class="kpi-grid"></div>
+    <div class="filter-pills" id="adBoardPills">
+      <button type="button" class="pill-btn active" onclick="setBranchFilter('All', this)">All</button>
+      <button type="button" class="pill-btn" onclick="setBranchFilter('Main Branch', this)">Main Branch</button>
+      <button type="button" class="pill-btn" onclick="setBranchFilter('Tembhurni', this)">Tembhurni</button>
+      <button type="button" class="pill-btn" onclick="setBranchFilter('Post Road', this)">Post Road</button>
+    </div>
+    <div id="adBoardTable"></div>
+  </div>
   <div id="adTabPhotos" class="hidden">
-    <div class="card"><h3>आजचे Check-in फोटो</h3><div id="adInGrid" class="photo-grid"></div></div>
-    <div class="card"><h3>आजचे Check-out फोटो</h3><div id="adOutGrid" class="photo-grid"></div></div>
+    <div class="card"><h3>आजचे Check-in फोटो</h3><div id="adInGrid"></div></div>
+    <div class="card"><h3>आजचे Check-out फोटो</h3><div id="adOutGrid"></div></div>
   </div>
   <div id="adTabLeaves" class="hidden">
     <div class="sub-tabs">
@@ -385,26 +459,66 @@
     </div>
   </div>
   <div class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="adTabGrid" onclick="showAdminTab('adTabGrid',this)">📋<span>बोर्ड</span></button>
-    <button type="button" class="nav-btn" data-tab="adTabPhotos" onclick="showAdminTab('adTabPhotos',this)">📸<span>फोटो</span></button>
-    <button type="button" class="nav-btn" data-tab="adTabLeaves" onclick="showAdminTab('adTabLeaves',this)">✅<span>मंजुरी</span></button>
-    <button type="button" class="nav-btn" data-tab="adTabEmp" onclick="showAdminTab('adTabEmp',this)">📊<span>रिपोर्ट/स्टाफ</span></button>
+    <button type="button" class="nav-btn active" data-tab="adTabGrid" onclick="showAdminTab('adTabGrid',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Dashboard</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="adTabPhotos" onclick="showAdminTab('adTabPhotos',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>फोटो</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="adTabLeaves" onclick="showAdminTab('adTabLeaves',this)">
+      <span id="adApprBadge" class="nav-badge hidden">0</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Approval</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="adTabEmp" onclick="showAdminTab('adTabEmp',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>रिपोर्ट</span>
+    </button>
   </div>
 </div>
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbwbqLECYKCnr6_lHZqneC9tr27L5Tgd1M4-eKHAds_LZPrixSnX01xleyaZeTkRWbJi/exec";
-  let currentUser = null, cache = null, allEmployeesList = [], cameraClick = null, currentSelfieType = 'IN', branchGpsMap = {};
+  let currentUser = null, cache = null, allEmployeesList = [], cameraClick = null, currentSelfieType = 'IN', branchGpsMap = {}, activeBranchFilter = 'All';
   const isoDate = new Date().toISOString().split('T')[0];
   const yesterdayIso = new Date(Date.now() - 86400000).toISOString().split('T')[0];
   const isoMonth = isoDate.slice(0, 7);
   ['reqFromDate','reqToDate','permDate'].forEach(id => { const e = document.getElementById(id); if (e) e.value = isoDate; });
+
+  // Unified Date & Time formatters (e.g. "29 Dec 2026" and "10:10 AM")
+  function fmtDate(iso) {
+    if (!iso) return '-';
+    const d = new Date(String(iso).slice(0, 10) + 'T00:00:00');
+    if (isNaN(d.getTime())) return iso;
+    const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${d.getDate()} ${m[d.getMonth()]} ${d.getFullYear()}`;
+  }
+  function fmtTime(t) {
+    if (!t || !String(t).includes(':')) return t || '-';
+    const parts = String(t).trim().split(':');
+    let h = Number(parts[0]), m = parts[1].slice(0, 2);
+    if (isNaN(h)) return t;
+    const ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${String(h).padStart(2,'0')}:${m} ${ap}`;
+  }
 
   function openDrawer() { document.getElementById('drawerBackdrop').classList.remove('hidden'); document.getElementById('sideDrawer').classList.add('open'); }
   function closeDrawer() { document.getElementById('drawerBackdrop').classList.add('hidden'); document.getElementById('sideDrawer').classList.remove('open'); }
   function showLoader(t = 'कृपया थांबा...') { document.getElementById('globalLoaderText').innerText = t; document.getElementById('globalLoader').classList.remove('hidden'); }
   function hideLoader() { document.getElementById('globalLoader').classList.add('hidden'); }
   function openImgModal(url) { document.getElementById('imgModalSrc').src = url; document.getElementById('imgModal').classList.remove('hidden'); }
+
+  function setBranchFilter(br, btn) {
+    activeBranchFilter = br;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b.innerText.trim() === br));
+    if (!cache) return;
+    if (currentUser.role === 'Manager') {
+      renderBoard('mgrBoardTable', cache.dailyBoard);
+      renderHRPhotoGrids('mgrInGrid', 'mgrOutGrid', 'mgrOldPhotos', cache);
+    } else if (currentUser.role === 'Admin') {
+      renderBoard('adBoardTable', cache.dailyBoard);
+      renderHRPhotoGrids('adInGrid', 'adOutGrid', null, cache);
+    }
+  }
 
   function calcDistanceMeters(lat1, lon1, lat2, lon2) {
     const R = 6371e3, rad = Math.PI / 180;
@@ -452,18 +566,14 @@
 
   async function updateDynamicSkyIcon() {
     const iconEl = document.getElementById('greetIcon');
+    const dateEl = document.getElementById('greetDate');
+    if (dateEl) dateEl.innerText = fmtDate(isoDate);
     if (!iconEl) return;
     const hr = new Date().getHours();
-
-    if (hr < 6 || hr >= 18) {
-      iconEl.innerText = getMoonEmojiByPhase();
-      return;
-    }
-
+    if (hr < 6 || hr >= 18) { iconEl.innerText = getMoonEmojiByPhase(); return; }
     const lat = (currentUser && currentUser.branch === 'Tembhurni') ? 18.0270 : 18.0815;
     const lng = (currentUser && currentUser.branch === 'Tembhurni') ? 75.1880 : 75.4325;
     iconEl.innerText = '☀️';
-
     try {
       const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=weather_code`);
       const data = await res.json();
@@ -530,64 +640,92 @@
   }
   function doLogout() { localStorage.removeItem('gs_user_session'); location.reload(); }
 
+  function renderKPIs(elId, board) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const staff = (board || []).filter(b => !b.isManagement);
+    const total = staff.length;
+    const present = staff.filter(b => b.today.code === '1' || b.today.code === '50' || b.today.code === '70' || b.today.code === '100').length;
+    const off = staff.filter(b => b.today.code === '0' || b.today.code === 'W').length;
+    const pend = staff.filter(b => b.today.code === 'PENDING' || b.today.code === 'LATE_MSG' || b.today.code === '200').length;
+    el.innerHTML = `
+      <div class="kpi-card"><div class="kpi-num">${total}</div><div class="kpi-lbl">एकूण स्टाफ</div></div>
+      <div class="kpi-card"><div class="kpi-num" style="color:#16a34a;">${present}</div><div class="kpi-lbl">हजर</div></div>
+      <div class="kpi-card"><div class="kpi-num" style="color:#d97706;">${off}</div><div class="kpi-lbl">सुट्टी / WO</div></div>
+      <div class="kpi-card"><div class="kpi-num" style="color:#dc2626;">${pend}</div><div class="kpi-lbl">Pending</div></div>`;
+  }
+
   function renderMonthlySheetReport(elId, monthData) {
     const el = document.getElementById(elId);
     if (!el || !monthData) return;
     const days = monthData.daysInMonth || 30;
-    let hdr = `<thead><tr><th>Sr</th><th>नाव</th><th>दंड</th><th>U मेसेज</th><th>Present</th><th>Absent</th>`;
+    let hdr = `<thead><tr><th>Sr</th><th>नाव</th><th>दंड</th><th>U</th><th>P</th><th>A</th>`;
     for (let d = 1; d <= days; d++) hdr += `<th>${d}</th>`;
     hdr += `</tr></thead>`;
     let body = `<tbody>` + (monthData.rows || []).map((r, idx) => {
       let tr = `<tr><td>${idx+1}</td><td style="text-align:left;"><b>${r.name}</b></td><td style="color:${r.totalFine>0?'#dc2626':'#166534'};font-weight:700;">${r.totalFine}</td><td>${r.uCount||0}</td><td>${r.present}</td><td>${r.absent}</td>`;
       for (let d = 1; d <= days; d++) {
         const val = r.days[d] || '';
-        const bg = val === '1' ? '#dcfce7' : (val === '0' ? '#fee2e2' : (val === '50' || val === '70' || val === '100' ? '#fef3c7' : (val === '200' ? '#fecaca' : '')));
+        const bg = val === '1' ? '#dcfce7' : (val === '0' ? '#ffedd5' : (val === 'W' ? '#fef9c3' : (val === '50' || val === '70' || val === '100' ? '#fee2e2' : (val === '200' ? '#fca5a5' : ''))));
         tr += `<td style="${bg ? 'background:'+bg+';' : ''}">${val}</td>`;
       }
       return tr + `</tr>`;
     }).join('') + `</tbody>`;
     const f = monthData.fund || {};
-    const fundHtml = `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;font-weight:700;">
-      <span>मागील: ₹${f.prevBalance||0}</span>
-      <span style="color:#dc2626;">चालू महिना एकूण दंड: ₹${f.currentFine||0}</span>
-      <span>खर्च: ₹${f.expense||0}</span>
-      <span style="color:#166534;">शिल्लक: ₹${f.closingBalance||0}</span>
-    </div>`;
-    el.innerHTML = `<table class="sheet">${hdr}${body}</table>${fundHtml}`;
+    el.innerHTML = `<table class="sheet">${hdr}${body}</table>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;font-weight:700;">
+        <span>मागील: ₹${f.prevBalance||0}</span>
+        <span style="color:#dc2626;">एकूण दंड: ₹${f.currentFine||0}</span>
+        <span>खर्च: ₹${f.expense||0}</span>
+        <span style="color:#166534;">शिल्लक: ₹${f.closingBalance||0}</span>
+      </div>`;
   }
 
   function renderAllReportsFor(prefix, res) {
     renderMonthlySheetReport(prefix === 'ad' ? 'adMonthReport' : 'mgrFineSum', res.monthData);
     const lTbl = document.getElementById(`${prefix}RepLeaveTbl`);
     if (lTbl) {
-      lTbl.innerHTML = `<table class="sheet"><thead><tr><th>नाव</th><th>ब्रांच</th><th>तारीख</th><th>कारण</th><th>Swap Week Off</th><th>Backup Staff</th><th>Backup स्टेटस</th><th>Final</th></tr></thead><tbody>` +
-        ((res.leaves || []).map(l => `<tr><td><b>${l.name}</b></td><td>${l.branch}</td><td>${l.fromDate}${l.toDate&&l.toDate!==l.fromDate?'→'+l.toDate:''}</td><td>${l.reason}</td><td>${l.swapWorkDates||'-'}</td><td>${l.coverStaff&&l.coverStaff!=='None'?l.coverStaff:'-'}</td><td>${l.coverStatus}</td><td><b>${l.finalStatus}</b></td></tr>`).join('') || '<tr><td colspan="8">नोंद नाही</td></tr>') + `</tbody></table>`;
+      lTbl.innerHTML = `<table class="sheet"><thead><tr><th>नाव</th><th>ब्रांच</th><th>तारीख</th><th>कारण</th><th>Swap WO</th><th>Backup</th><th>स्टेटस</th></tr></thead><tbody>` +
+        ((res.leaves || []).map(l => `<tr><td><b>${l.name}</b></td><td>${l.branch}</td><td>${fmtDate(l.fromDate)}${l.toDate&&l.toDate!==l.fromDate?' → '+fmtDate(l.toDate):''}</td><td>${l.reason}</td><td>${l.swapWorkDates||'-'}</td><td>${l.coverStaff&&l.coverStaff!=='None'?l.coverStaff:'-'}</td><td><b>${l.finalStatus}</b></td></tr>`).join('') || '<tr><td colspan="7">नोंद नाही</td></tr>') + `</tbody></table>`;
     }
     const pTbl = document.getElementById(`${prefix}RepPhotoTbl`);
     if (pTbl) {
-      pTbl.innerHTML = `<table class="sheet"><thead><tr><th>तारीख</th><th>नाव</th><th>ब्रांच</th><th>Witness</th><th>Witness उत्तर</th><th>कारण</th><th>HR स्टेटस</th></tr></thead><tbody>` +
-        ((res.perms || []).map(p => `<tr><td>${p.date}</td><td><b>${p.name}</b></td><td>${p.branch}</td><td>${p.witnessName}</td><td>${p.witnessReply}</td><td>${p.reason||'-'}</td><td><b>${p.status}</b></td></tr>`).join('') || '<tr><td colspan="7">नोंद नाही</td></tr>') + `</tbody></table>`;
+      pTbl.innerHTML = `<table class="sheet"><thead><tr><th>तारीख</th><th>नाव</th><th>ब्रांच</th><th>Witness</th><th>उत्तर</th><th>कारण</th><th>HR</th></tr></thead><tbody>` +
+        ((res.perms || []).map(p => `<tr><td>${fmtDate(p.date)}</td><td><b>${p.name}</b></td><td>${p.branch}</td><td>${p.witnessName}</td><td>${p.witnessReply}</td><td>${p.reason||'-'}</td><td><b>${p.status}</b></td></tr>`).join('') || '<tr><td colspan="7">नोंद नाही</td></tr>') + `</tbody></table>`;
     }
     const ltTbl = document.getElementById(`${prefix}RepLateTbl`);
     if (ltTbl) {
-      ltTbl.innerHTML = `<table class="sheet"><thead><tr><th>तारीख</th><th>नाव</th><th>वेळ</th><th>प्रकार</th></tr></thead><tbody>` +
-        ((res.lateLogs || []).map(l => `<tr><td>${l.date}</td><td><b>${l.name}</b></td><td>${l.time}</td><td>${l.type}</td></tr>`).join('') || '<tr><td colspan="4">नोंद नाही</td></tr>') + `</tbody></table>`;
+      ltTbl.innerHTML = `<table class="sheet"><thead><tr><th>तारीख</th><th>नाव</th><th>ब्रँच</th><th>वेळ</th><th>स्थिती</th></tr></thead><tbody>` +
+        ((res.lateLogs || []).map(l => `<tr><td>${fmtDate(l.date)}</td><td><b>${l.name}</b></td><td>${l.branch||'-'}</td><td>${fmtTime(l.time)}</td><td><b>${l.statusLabel||l.status}</b></td></tr>`).join('') || '<tr><td colspan="5">नोंद नाही</td></tr>') + `</tbody></table>`;
     }
     const eoTbl = document.getElementById(`${prefix}RepEarlyTbl`);
     if (eoTbl) {
       eoTbl.innerHTML = `<table class="sheet"><thead><tr><th>तारीख</th><th>नाव</th><th>ब्रांच</th><th>वेळ</th><th>कारण</th><th>स्टेटस</th></tr></thead><tbody>` +
-        ((res.earlyOuts || []).map(e => `<tr><td>${e.date}</td><td><b>${e.name}</b></td><td>${e.branch}</td><td>${e.time}</td><td>${e.reason}</td><td><b>${e.status}</b></td></tr>`).join('') || '<tr><td colspan="6">नोंद नाही</td></tr>') + `</tbody></table>`;
+        ((res.earlyOuts || []).map(e => `<tr><td>${fmtDate(e.date)}</td><td><b>${e.name}</b></td><td>${e.branch}</td><td>${fmtTime(e.time)}</td><td>${e.reason}</td><td><b>${e.status}</b></td></tr>`).join('') || '<tr><td colspan="6">नोंद नाही</td></tr>') + `</tbody></table>`;
     }
     const cTbl = document.getElementById(`${prefix}RepCarTbl`);
     if (cTbl) {
-      cTbl.innerHTML = `<table class="sheet"><thead><tr><th>तारीख</th><th>वेळ</th><th>तक्रारदार</th><th>कोणावर</th><th>दंड</th><th>उत्तर</th><th>HR निर्णय</th></tr></thead><tbody>` +
-        ((res.carVerifies || []).map(c => `<tr><td>${c.date}</td><td>${c.time}</td><td>${c.repName}</td><td>${c.targetName}</td><td>₹${c.code}</td><td>${c.targetReply}</td><td><b>${c.mgrDecision}</b></td></tr>`).join('') || '<tr><td colspan="7">नोंद नाही</td></tr>') + `</tbody></table>`;
+      cTbl.innerHTML = `<table class="sheet"><thead><tr><th>तारीख</th><th>वेळ</th><th>तक्रारदार</th><th>कोणावर</th><th>दंड</th><th>उत्तर</th><th>HR</th></tr></thead><tbody>` +
+        ((res.carVerifies || []).map(c => `<tr><td>${fmtDate(c.date)}</td><td>${fmtTime(c.time)}</td><td>${c.repName}</td><td>${c.targetName}</td><td>₹${c.code}</td><td>${c.targetReply}</td><td><b>${c.mgrDecision}</b></td></tr>`).join('') || '<tr><td colspan="7">नोंद नाही</td></tr>') + `</tbody></table>`;
     }
     const gTbl = document.getElementById(`${prefix}RepGrievTbl`);
     if (gTbl) {
       gTbl.innerHTML = `<table class="sheet"><thead><tr><th>तारीख</th><th>नाव</th><th>विषय</th><th>संदेश</th><th>स्टेटस</th></tr></thead><tbody>` +
-        ((res.grievances || []).map(g => `<tr><td>${g.date}</td><td><b>${g.name}</b></td><td>${g.subject}</td><td>${g.message}</td><td><b>${g.status}</b></td></tr>`).join('') || '<tr><td colspan="5">नोंद नाही</td></tr>') + `</tbody></table>`;
+        ((res.grievances || []).map(g => `<tr><td>${fmtDate(g.date)}</td><td><b>${g.name}</b></td><td>${g.subject}</td><td>${g.message}</td><td><b>${g.status}</b></td></tr>`).join('') || '<tr><td colspan="5">नोंद नाही</td></tr>') + `</tbody></table>`;
     }
+  }
+
+  function updateApprBadges(res) {
+    const pLeave = (res.leaves || []).filter(l => l.managerStatus === 'Pending').length;
+    const pPerm = (res.perms || []).filter(p => p.status === 'Pending').length;
+    const pEo = (res.earlyOuts || []).filter(e => e.status === 'Pending').length;
+    const total = pLeave + pPerm + pEo;
+    ['mgrApprBadge','adApprBadge'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (total > 0) { el.innerText = total; el.classList.remove('hidden'); }
+      else el.classList.add('hidden');
+    });
   }
 
   async function initAfterLogin(silent = false) {
@@ -598,20 +736,24 @@
 
     if (currentUser.role === 'Admin') {
       document.getElementById('adminView').classList.remove('hidden');
+      renderKPIs('adKpiRow', res.dailyBoard);
       renderBoard('adBoardTable', res.dailyBoard);
       renderHRPhotoGrids('adInGrid', 'adOutGrid', null, res);
       renderAdminLeaves(res.leaves); renderAdminPerms(res.perms); renderEmpTable();
       renderAllReportsFor('ad', res);
+      updateApprBadges(res);
       const t = localStorage.getItem('gs_tab_Admin') || 'adTabGrid';
       showAdminTab(t, document.querySelector(`#adminView .nav-btn[data-tab="${t}"]`));
     } else if (currentUser.role === 'Manager') {
       document.getElementById('managerView').classList.remove('hidden');
+      renderKPIs('mgrKpiRow', res.dailyBoard);
       renderBoard('mgrBoardTable', res.dailyBoard);
       renderHRPhotoGrids('mgrInGrid', 'mgrOutGrid', 'mgrOldPhotos', res);
       renderMgrTicks(res.pendingTicks);
       renderMgrWeekOffs(res.pendingWeekOffs);
       renderManagerApprovals(res);
       renderAllReportsFor('mgr', res);
+      updateApprBadges(res);
       const urlTab = new URLSearchParams(window.location.search).get('tab');
       const t = urlTab || localStorage.getItem('gs_tab_Manager') || 'mgrTabBoard';
       showMgrTab(t, document.querySelector(`#managerView .nav-btn[data-tab="${t}"]`));
@@ -625,49 +767,60 @@
   }
 
   function renderBoard(elId, board) {
+    const filtered = (board || []).filter(b => activeBranchFilter === 'All' || b.branch === activeBranchFilter);
+    const mgmt = filtered.filter(b => b.isManagement);
+    const staff = filtered.filter(b => !b.isManagement);
+
     const grouped = {};
-    (board || []).forEach(b => { const br = String(b.branch || 'Other').trim(); if (!grouped[br]) grouped[br] = []; grouped[br].push(b); });
-    document.getElementById(elId).innerHTML = Object.keys(grouped).map(br => `
+    staff.forEach(b => { const br = String(b.branch || 'Other').trim(); if (!grouped[br]) grouped[br] = []; grouped[br].push(b); });
+
+    const badgeCls = c => c === 'green' ? 'cb-green' : (c === 'orange' ? 'cb-orange' : (c === 'yellow' ? 'cb-yellow' : (c === 'blue' ? 'cb-blue' : 'cb-red')));
+    const renderRows = list => list.map(b => `
+      <div class="staff-compact-row">
+        <div class="staff-compact-name">${b.name}${b.category ? ` <span style="font-size:9px;color:#64748b;">(${b.category})</span>` : ''}</div>
+        <div class="compact-badges">
+          <span class="c-badge ${badgeCls(b.today.color)}">आज: ${b.today.label}</span>
+          <span class="c-badge ${badgeCls(b.tomorrow.color)}">उद्या: ${b.tomorrow.label}</span>
+        </div>
+      </div>`).join('');
+
+    let html = Object.keys(grouped).map(br => `
       <div class="board-branch-card">
-        <div class="board-branch-hdr"><span>📍 ${br.toUpperCase()}</span><span>${grouped[br].length} Staff</span></div>
-        ${grouped[br].map(b => {
-          const tCls = b.today.color === 'green' ? 'box-today-g' : (b.today.color === 'orange' || b.today.color === 'yellow' ? 'box-today-o' : 'box-today-r');
-          const mCls = b.tomorrow.color === 'red' ? 'box-tom-red' : (b.tomorrow.color === 'orange' || b.tomorrow.color === 'yellow' ? 'box-tom-orange' : (b.tomorrow.color === 'green' ? 'box-tom-green' : 'box-tom-blue'));
-          return `
-          <div class="staff-split-row">
-            <b>${b.name} ${b.category ? `<span class="badge badge-yellow">${b.category}</span>` : ''}</b>
-            <div class="split-boxes">
-              <div class="day-box ${tCls}">आज:<br>${b.today.label}</div>
-              <div class="day-box ${mCls}">उद्या:<br>${b.tomorrow.label}</div>
-            </div>
-          </div>`;
-        }).join('')}
-      </div>`).join('') || 'डेटा नाही.';
+        <div class="board-branch-hdr"><span>${br.toUpperCase()}</span><span>${grouped[br].length} Staff</span></div>
+        ${renderRows(grouped[br])}
+      </div>`).join('');
+
+    if (mgmt.length && activeBranchFilter === 'All') {
+      html += `<div class="board-branch-card"><div class="board-branch-hdr" style="background:#475569;"><span>MANAGEMENT</span><span>${mgmt.length}</span></div>${renderRows(mgmt)}</div>`;
+    }
+    document.getElementById(elId).innerHTML = html || '<div class="card">डेटा नाही.</div>';
   }
 
   function isPhotoRedAlert(p) {
     if (!p) return false;
     const isLate = String(p.status || '').includes('Late');
     const distMatch = String(p.gps || '').match(/\((\d+)m\)/);
-    const badGps = distMatch ? Number(distMatch[1]) > 150 : false;
-    return isLate || badGps;
+    return isLate || (distMatch ? Number(distMatch[1]) > 150 : false);
   }
   function renderHRPhotoGrids(inId, outId, oldId, res) {
-    const staff = (res.activeEmps || []).filter(e => e.role === 'Staff');
+    const staff = (res.activeEmps || []).filter(e => e.role === 'Staff' && (activeBranchFilter === 'All' || e.branch === activeBranchFilter));
     const todayLogs = (res.allSelfies || []).filter(l => l.date === isoDate);
-    document.getElementById(inId).innerHTML = staff.map(e => {
-      const p = todayLogs.find(l => l.empId === e.empId && (l.type || 'IN') === 'IN');
-      if (!p) return `<div class="photo-card"><div class="photo-pending">Pending</div><div class="photo-meta"><b>${e.name}</b></div></div>`;
-      return `<div class="photo-card ${isPhotoRedAlert(p) ? 'red-alert' : ''}"><img src="${p.url}" onclick="openImgModal('${p.url}')"><div class="photo-meta"><b>${e.name}</b><br>${p.time} • ${p.gps || '-'}</div></div>`;
-    }).join('');
-    document.getElementById(outId).innerHTML = staff.map(e => {
-      const p = todayLogs.find(l => l.empId === e.empId && l.type === 'OUT');
-      if (!p) return `<div class="photo-card"><div class="photo-pending">Pending</div><div class="photo-meta"><b>${e.name}</b></div></div>`;
-      return `<div class="photo-card ${isPhotoRedAlert(p) ? 'red-alert' : ''}"><img src="${p.url}" onclick="openImgModal('${p.url}')"><div class="photo-meta"><b>${e.name}</b><br>${p.time} • ${p.gps || '-'}</div></div>`;
-    }).join('');
+
+    function buildSection(type) {
+      const done = [], pend = [];
+      staff.forEach(e => {
+        const p = todayLogs.find(l => l.empId === e.empId && (l.type || 'IN') === type);
+        if (p) done.push(`<div class="photo-card ${isPhotoRedAlert(p) ? 'red-alert' : ''}"><img src="${p.url}" onclick="openImgModal('${p.url}')"><div class="photo-meta"><b>${e.name}</b><br>${fmtTime(p.time)}<br><small style="color:#64748b;">${e.branch} • ${type==='IN'?'Check-in':'Check-out'}</small></div></div>`);
+        else pend.push(`<span class="p-chip">${e.name}</span>`);
+      });
+      return (done.length ? `<div class="photo-grid">${done.join('')}</div>` : '<small style="color:#64748b;">अजून कोणाचाही फोटो आलेला नाही.</small>') +
+        (pend.length ? `<div style="margin-top:8px;font-size:11px;font-weight:700;color:#64748b;">Pending (${pend.length}):</div><div class="pending-chips">${pend.join('')}</div>` : '');
+    }
+    document.getElementById(inId).innerHTML = buildSection('IN');
+    document.getElementById(outId).innerHTML = buildSection('OUT');
     if (oldId) {
-      const oldLogs = (res.allSelfies || []).filter(l => l.date < isoDate).slice(0, 40);
-      document.getElementById(oldId).innerHTML = oldLogs.map(p => `<div class="photo-card ${isPhotoRedAlert(p) ? 'red-alert' : ''}"><img src="${p.url}" onclick="openImgModal('${p.url}')"><div class="photo-meta"><b>${p.name}</b><br>${p.date} • ${p.type}</div></div>`).join('') || 'जुने फोटो नाहीत.';
+      const oldLogs = (res.allSelfies || []).filter(l => l.date < isoDate).slice(0, 30);
+      document.getElementById(oldId).innerHTML = oldLogs.map(p => `<div class="photo-card ${isPhotoRedAlert(p) ? 'red-alert' : ''}"><img src="${p.url}" onclick="openImgModal('${p.url}')"><div class="photo-meta"><b>${p.name}</b><br>${fmtDate(p.date)} • ${p.type==='IN'?'In':'Out'} ${fmtTime(p.time)}</div></div>`).join('') || 'जुने फोटो नाहीत.';
     }
   }
 
@@ -709,7 +862,7 @@
   function renderManagerApprovals(res) {
     document.getElementById('mgrCarList').innerHTML = (res.carVerifies || []).map(c => `
       <div class="appr-card"><div class="appr-head"><span>${c.repName} → ${c.targetName}</span><span class="badge badge-red">₹${c.code}</span></div>
-      <div class="appr-meta">${c.date} (${c.time}) • ${c.targetName} ने नकार दिला आहे. अंतिम दंड कोणावर?</div>
+      <div class="appr-meta">${fmtDate(c.date)} (${fmtTime(c.time)}) • ${c.targetName} ने नकार दिला आहे.</div>
       ${c.mgrDecision==='Pending' ? `<div class="appr-actions">
         <button type="button" class="danger" onclick="actCarMgr('${c.cId}','TARGET')">${c.targetName}</button>
         <button type="button" class="sec" onclick="actCarMgr('${c.cId}','REPORTER')">${c.repName}</button>
@@ -718,45 +871,39 @@
 
     document.getElementById('mgrEarlyOutList').innerHTML = (res.earlyOuts || []).map(eo => `
       <div class="appr-card"><div class="appr-head"><span>${eo.name}</span><span class="badge badge-yellow">${eo.status}</span></div>
-      <div class="appr-meta">${eo.date} • कारण: ${eo.reason}</div>
+      <div class="appr-meta">${fmtDate(eo.date)} • कारण: ${eo.reason}</div>
       ${eo.status==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actEarly('${eo.eId}','Approved')">Approve</button><button type="button" class="danger" onclick="actEarly('${eo.eId}','Rejected')">Reject</button></div>` : ''}</div>`).join('') || 'विनंती नाही.';
 
     const allLeaves = res.leaves || [];
     document.getElementById('mgrLeaveList').innerHTML = allLeaves.map(l => {
-      const clashes = allLeaves.filter(o =>
-        o.reqId !== l.reqId &&
-        !String(o.finalStatus || '').includes('Rejected') &&
-        l.fromDate <= (o.toDate || o.fromDate) &&
-        (l.toDate || l.fromDate) >= o.fromDate
-      );
-      const clashAlert = clashes.length
-        ? `<div style="margin:6px 0; padding:7px; background:#fee2e2; color:#991b1b; border-radius:8px; font-size:11px; font-weight:700;">
-            ⚠️ त्याच तारखेला ${clashes.map(c => `${c.name} (${c.branch} - ${c.finalStatus})`).join(', ')} यांची सुट्टी आहे!
-          </div>`
-        : '';
-      return `<div class="appr-card"><div class="appr-head"><span>${l.name}</span><span class="badge badge-yellow">${l.managerStatus}</span></div>
-      <div class="appr-meta">${l.fromDate}${l.toDate && l.toDate !== l.fromDate ? ' ते ' + l.toDate : ''} • ${l.reason}${l.swapWorkDates ? `<br>Swap WO: <b>${l.swapWorkDates}</b>` : ''}${l.coverStaff && l.coverStaff !== 'None' ? `<br>Backup: <b>${l.coverStaff}</b> (${l.coverStatus})` : ''}</div>
+      const clashes = allLeaves.filter(o => o.reqId !== l.reqId && !String(o.finalStatus||'').includes('Rejected') && l.fromDate <= (o.toDate||o.fromDate) && (l.toDate||l.fromDate) >= o.fromDate);
+      const clashAlert = clashes.length ? `<div style="margin:6px 0;padding:7px;background:#fee2e2;color:#991b1b;border-radius:8px;font-size:11px;font-weight:700;">⚠️ त्याच तारखेला ${clashes.map(c=>`${c.name} (${c.branch} - ${c.finalStatus})`).join(', ')} यांची सुट्टी आहे!</div>` : '';
+      return `<div class="appr-card"><div class="appr-head"><span>${l.name}</span><span class="badge ${l.managerStatus==='Approved'?'badge-green':'badge-yellow'}">${l.managerStatus}</span></div>
+      <div class="appr-meta">${fmtDate(l.fromDate)}${l.toDate&&l.toDate!==l.fromDate?' → '+fmtDate(l.toDate):''} • ${l.reason}${l.swapWorkDates?`<br>Swap WO: <b>${l.swapWorkDates}</b>`:''}${l.coverStaff&&l.coverStaff!=='None'?`<br>Backup: <b>${l.coverStaff}</b> (${l.coverStatus})`:''}</div>
       ${clashAlert}
       ${l.managerStatus==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actLeave('${l.reqId}','Manager','Approved')">Approve</button><button type="button" class="danger" onclick="actLeave('${l.reqId}','Manager','Rejected')">Reject</button></div>` : ''}</div>`;
     }).join('') || 'विनंती नाही.';
 
-    document.getElementById('mgrPermList').innerHTML = (res.perms || []).map(p => `
-      <div class="appr-card"><div class="appr-head"><span>${p.name}</span><span class="badge ${p.status==='Approved'?'badge-green':(p.status==='Rejected'?'badge-red':'badge-yellow')}">${p.status}</span></div>
-      <div class="appr-meta">${p.date} • Witness: <b>${p.witnessName}</b> (${p.witnessReply})${p.reason ? `<br>कारण: ${p.reason}` : ''}</div>
-      ${p.status==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actPerm('${p.permId}','Approved')">Approve</button><button type="button" class="danger" onclick="actPerm('${p.permId}','Rejected')">Reject</button></div>` : ''}</div>`).join('') || 'विनंती नाही.';
+    document.getElementById('mgrPermList').innerHTML = (res.perms || []).map(p => {
+      const badgeText = (p.status === 'Approved' && p.witnessReply === 'Yes') ? 'Approved' : (p.status === 'Rejected' ? 'Rejected' : (p.witnessReply === 'Pending' ? 'Witness Pending' : p.status));
+      const badgeCls = badgeText === 'Approved' ? 'badge-green' : (badgeText === 'Rejected' ? 'badge-red' : 'badge-yellow');
+      return `<div class="appr-card"><div class="appr-head"><span>${p.name}</span><span class="badge ${badgeCls}">${badgeText}</span></div>
+      <div class="appr-meta">${fmtDate(p.date)} • Witness: <b>${p.witnessName}</b> (${p.witnessReply})${p.reason?`<br>कारण: ${p.reason}`:''}</div>
+      ${p.status==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actPerm('${p.permId}','Approved')">Approve</button><button type="button" class="danger" onclick="actPerm('${p.permId}','Rejected')">Reject</button></div>` : ''}</div>`;
+    }).join('') || 'विनंती नाही.';
   }
 
   function renderBranchNotices(notices) {
     const nb = document.getElementById('noticeCard');
-    const keys = Object.keys(notices || {});
-    if (!keys.length) { nb.classList.add('hidden'); return; }
+    const tags = ['आज', 'उद्या', 'परवा'].filter(t => notices && notices[t] && notices[t].length);
+    if (!tags.length) { nb.classList.add('hidden'); return; }
     nb.classList.remove('hidden');
-    nb.innerHTML = keys.map(br => `
+    nb.innerHTML = tags.map(tag => `
       <div class="board-branch-card" style="margin-bottom:8px;">
-        <div class="board-branch-hdr" style="background:linear-gradient(90deg,#e11d48,#fb7185);padding:6px 12px;font-size:12px;">📍 ${br}</div>
-        ${notices[br].map(n => `
+        <div class="board-branch-hdr" style="background:linear-gradient(90deg,#e11d48,#fb7185);padding:6px 12px;font-size:12px;"><span>${tag}</span><span>${notices[tag].length}</span></div>
+        ${notices[tag].map(n => `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-top:1px solid #ffe4e6;font-size:12px;">
-            <div><b>${n.name}</b><br><small style="color:#64748b;">${n.tag} ${n.date}${n.note ? ' • ' + n.note : ''}</small></div>
+            <div><b>${n.name}</b> <small style="color:#64748b;">(${n.branch})</small>${n.note?`<br><small style="color:#166534;font-weight:700;">${n.note}</small>`:''}</div>
             <span class="badge ${n.type==='Leave'?'badge-red':'badge-yellow'}">${n.type}</span>
           </div>`).join('')}
       </div>`).join('');
@@ -774,39 +921,29 @@
       document.getElementById('lateStatusBadge').classList.remove('hidden');
       document.getElementById('lateStatusBadge').innerText = `⏰ तुम्ही ${res.myLateTom ? 'उद्या' : 'आज'} उशीर होईल असे सांगितले आहे.`;
       document.getElementById('lateCard').classList.add('hidden');
-    } else if ((inDone && hr < 17) || (hr >= 14 && hr < 17)) document.getElementById('lateCard').classList.add('hidden');
-    else { document.getElementById('lateCard').classList.remove('hidden'); document.getElementById('lateBtn').innerText = hr >= 17 ? 'उद्या उशीर होईल' : 'आज उशीर होईल'; }
+    } else if ((inDone && hr < 19) || (nowMins >= 570 && nowMins < 1140)) document.getElementById('lateCard').classList.add('hidden');
+    else { document.getElementById('lateCard').classList.remove('hidden'); document.getElementById('lateBtn').innerText = hr >= 19 ? 'उद्या उशीर होईल' : 'आज उशीर होईल'; }
 
     if (inDone) {
       document.getElementById('selfieUploadBox').classList.add('hidden');
       document.getElementById('missedPhotoBox').classList.add('hidden');
       const db = document.getElementById('selfieDoneBox'); db.classList.remove('hidden');
-      db.innerText = `✔ Check-in झाले! वेळ: ${res.todaySelfie.log.time}`;
+      db.innerText = `✔ Check-in झाले! वेळ: ${fmtTime(res.todaySelfie.log.time)}`;
       if (!outDone) {
         document.getElementById('checkoutBox').classList.remove('hidden');
         if (res.myEarlyOut) document.getElementById('earlyOutStatus').innerText = `लवकर Check-out स्टेटस: ${res.myEarlyOut.status}`;
       } else {
         document.getElementById('checkoutBox').classList.add('hidden');
         const ob = document.getElementById('checkoutDoneBox'); ob.classList.remove('hidden');
-        ob.innerText = `✔ Check-out झाले! वेळ: ${res.todayCheckout.log.time}`;
+        ob.innerText = `✔ Check-out झाले! वेळ: ${fmtTime(res.todayCheckout.log.time)}`;
       }
     } else {
       const checkInBtn = document.getElementById('btnCheckInSelfie');
       const missedBox = document.getElementById('missedPhotoBox');
-      if (nowMins >= 570) missedBox.classList.remove('hidden');
-      else missedBox.classList.add('hidden');
-
-      if (nowMins >= 840 && !hasApprovedPerm) {
-        if (checkInBtn) checkInBtn.classList.add('hidden');
-      } else {
-        if (checkInBtn) checkInBtn.classList.remove('hidden');
-      }
-      if (res.todayPerm) {
-        document.getElementById('myPermStatusBox').innerText =
-          `फोटो परमिशन स्टेटस: ${res.todayPerm.status} (Witness: ${res.todayPerm.witnessName} - ${res.todayPerm.witnessReply})`;
-      } else {
-        document.getElementById('myPermStatusBox').innerText = '';
-      }
+      if (nowMins >= 570) missedBox.classList.remove('hidden'); else missedBox.classList.add('hidden');
+      if (nowMins >= 840 && !hasApprovedPerm) { if (checkInBtn) checkInBtn.classList.add('hidden'); }
+      else { if (checkInBtn) checkInBtn.classList.remove('hidden'); }
+      document.getElementById('myPermStatusBox').innerText = res.todayPerm ? `फोटो परमिशन स्टेटस: ${res.todayPerm.status} (Witness: ${res.todayPerm.witnessName} - ${res.todayPerm.witnessReply})` : '';
     }
 
     const peers = (res.activeEmps || []).filter(e => e.role === 'Staff' && e.empId !== currentUser.empId);
@@ -815,54 +952,42 @@
     document.getElementById('profDob').value = currentUser.dob || '';
     document.getElementById('profInfo').innerHTML = `<h3>${currentUser.name}</h3><p style="font-size:12px;color:#64748b;">Employee ID: <b>${currentUser.empId}</b><br>Role: <b>${getRoleBadgeText(currentUser)}</b> | Branch: <b>${currentUser.branch}</b></p>`;
 
-    const incL = (res.leaves || []).filter(l => l.coverEmpId === currentUser.empId && l.coverStatus === 'Pending');
-    const incC = (res.carVerifies || []).filter(c => c.targetEmpId === currentUser.empId && c.targetReply === 'Pending');
-    const incP = (res.perms || []).filter(p => p.witnessEmpId === currentUser.empId && p.witnessReply === 'Pending' && p.status === 'Pending');
-
-    const incHtml = incL.map(l => `
-      <div class="appr-card" id="tile_${l.reqId}">
-        <div class="appr-head"><span>${l.name} (${l.branch})</span><span class="badge badge-yellow">Backup Request</span></div>
-        <div class="appr-meta">${l.name} ला दि. <b>${l.fromDate}</b> रोजी सुट्टी पाहिजे आहे आणि त्याच्या जागी तुम्हाला यायला सांगितले आहे.<br>कारण: ${l.reason}</div>
-        <div class="appr-actions">
-          <button type="button" class="ok" onclick="replyCover(this,'${l.reqId}','Yes','${l.name}','${l.fromDate}','${l.branch}')">हो, मी येईन</button>
-          <button type="button" class="danger" onclick="replyCover(this,'${l.reqId}','No','${l.name}','${l.fromDate}','${l.branch}')">नाही</button>
-        </div>
-      </div>`).join('') + incC.map(c => `
-      <div class="appr-card" id="car_${c.cId}">
-        <div class="appr-head"><span>${c.repName}</span><span class="badge badge-red">कार/बाईक Late ₹${c.code}</span></div>
-        <div class="appr-meta">दि. ${c.date} (${c.time}) रोजी ${c.repName} तुमच्यासोबत कार/बाईकवर मागे बसून आले व लेट झाले. दंड तुम्हाला लागू का?</div>
-        <div class="appr-actions">
-          <button type="button" class="ok" onclick="replyCar('${c.cId}','Yes')">हो, मान्य आहे</button>
-          <button type="button" class="danger" onclick="replyCar('${c.cId}','No')">नाही</button>
-        </div>
-      </div>`).join('') + incP.map(p => `
-      <div class="appr-card" id="perm_${p.permId}">
-        <div class="appr-head"><span>${p.name} (${p.branch})</span><span class="badge badge-yellow">फोटो साक्षीदार</span></div>
-        <div class="appr-meta">${p.name} चा दि. <b>${p.date}</b> रोजी सेल्फी राहिला आहे.${p.reason ? `<br>कारण: ${p.reason}` : ''}</div>
-        <div class="appr-actions">
-          <button type="button" class="ok" onclick="replyWitnessPerm('${p.permId}','Yes','${p.name}','${p.date}','${p.branch}')">हो, वेळेवर आला होता</button>
-          <button type="button" class="danger" onclick="replyWitnessPerm('${p.permId}','No','${p.name}','${p.date}','${p.branch}')">नाही</button>
-        </div>
-      </div>`).join('');
-
-    if (incHtml) {
-      document.getElementById('staffApprovalsForMe').classList.remove('hidden');
-      document.getElementById('incomingList').innerHTML = incHtml;
-    } else {
-      document.getElementById('staffApprovalsForMe').classList.add('hidden');
-    }
-
-    const myDuties = (res.leaves || []).filter(l => l.coverEmpId === currentUser.empId && !String(l.finalStatus || '').includes('Rejected'));
-    document.getElementById('myBackupDutiesList').innerHTML = myDuties.length
-      ? myDuties.map(l => {
-          const stClass = l.coverStatus === 'Yes' ? 'badge-green' : (l.coverStatus === 'No' ? 'badge-red' : 'badge-yellow');
-          const stTxt = l.coverStatus === 'Yes' ? 'मी होकार दिला' : (l.coverStatus === 'No' ? 'मी नकार दिला' : 'Pending');
-          return `<div class="appr-card">
-            <div class="appr-head"><span>📅 ${l.fromDate}${l.toDate && l.toDate !== l.fromDate ? ' ते ' + l.toDate : ''}</span><span class="badge ${stClass}">${stTxt}</span></div>
-            <div class="appr-meta">कोणाच्या जागी: <b>${l.name}</b><br>ब्रांच: <b>${l.branch}</b><br>कारण: ${l.reason}<br>Leave स्टेटस: <b>${l.finalStatus}</b></div>
+    // Incoming Requests (multi-day backup cover + car verify + photo witness)
+    let incHtml = '';
+    (res.leaves || []).forEach(l => {
+      (l.coverPlan || []).forEach(p => {
+        if (String(p.empId) === currentUser.empId && p.status === 'Pending') {
+          incHtml += `<div class="appr-card" id="tile_${l.reqId}_${p.date||''}">
+            <div class="appr-head"><span>${l.name} (${l.branch})</span><span class="badge badge-yellow">Backup Request</span></div>
+            <div class="appr-meta">दि. <b>${fmtDate(p.date || l.fromDate)}</b> रोजी ${l.name} च्या जागी यायला सांगितले आहे.<br>कारण: ${l.reason}</div>
+            <div class="appr-actions">
+              <button type="button" class="ok" onclick="replyCover(this,'${l.reqId}','Yes','${l.name}','${p.date||l.fromDate}','${l.branch}')">हो, मी येईन</button>
+              <button type="button" class="danger" onclick="replyCover(this,'${l.reqId}','No','${l.name}','${p.date||l.fromDate}','${l.branch}')">नाही</button>
+            </div>
           </div>`;
-        }).join('')
-      : '<small style="color:#64748b;">सध्या तुमच्यावर कोणतीही Backup / Cover ड्युटी नाही.</small>';
+        }
+      });
+    });
+    incHtml += (res.carVerifies || []).filter(c => c.targetEmpId === currentUser.empId && c.targetReply === 'Pending').map(c => `
+      <div class="appr-card" id="car_${c.cId}"><div class="appr-head"><span>${c.repName}</span><span class="badge badge-red">कार/बाईक Late ₹${c.code}</span></div>
+      <div class="appr-meta">${fmtDate(c.date)} (${fmtTime(c.time)}) रोजी ${c.repName} तुमच्यासोबत आल्याने लेट झाले.</div>
+      <div class="appr-actions"><button type="button" class="ok" onclick="replyCar('${c.cId}','Yes')">हो, मान्य आहे</button><button type="button" class="danger" onclick="replyCar('${c.cId}','No')">नाही</button></div></div>`).join('');
+    incHtml += (res.perms || []).filter(p => p.witnessEmpId === currentUser.empId && p.witnessReply === 'Pending' && p.status === 'Pending').map(p => `
+      <div class="appr-card" id="perm_${p.permId}"><div class="appr-head"><span>${p.name} (${p.branch})</span><span class="badge badge-yellow">फोटो साक्षीदार</span></div>
+      <div class="appr-meta">${fmtDate(p.date)} रोजी सेल्फी राहिला आहे.${p.reason?`<br>कारण: ${p.reason}`:''}</div>
+      <div class="appr-actions"><button type="button" class="ok" onclick="replyWitnessPerm('${p.permId}','Yes','${p.name}','${p.date}','${p.branch}')">हो, वेळेवर आला होता</button><button type="button" class="danger" onclick="replyWitnessPerm('${p.permId}','No','${p.name}','${p.date}','${p.branch}')">नाही</button></div></div>`).join('');
+
+    if (incHtml) { document.getElementById('staffApprovalsForMe').classList.remove('hidden'); document.getElementById('incomingList').innerHTML = incHtml; }
+    else document.getElementById('staffApprovalsForMe').classList.add('hidden');
+
+    const myDuties = [];
+    (res.leaves || []).forEach(l => {
+      if (String(l.finalStatus||'').includes('Rejected')) return;
+      (l.coverPlan || []).forEach(p => { if (String(p.empId) === currentUser.empId) myDuties.push({ l, p }); });
+    });
+    document.getElementById('myBackupDutiesList').innerHTML = myDuties.length
+      ? myDuties.map(({l,p}) => `<div class="appr-card"><div class="appr-head"><span>${fmtDate(p.date||l.fromDate)}</span><span class="badge ${p.status==='Yes'?'badge-green':(p.status==='No'?'badge-red':'badge-yellow')}">${p.status}</span></div><div class="appr-meta">कोणाच्या जागी: <b>${l.name}</b> (${l.branch})<br>कारण: ${l.reason}</div></div>`).join('')
+      : '<small style="color:#64748b;">सध्या तुमच्यावर कोणतीही Backup ड्युटी नाही.</small>';
 
     if (res.monthData?.rows?.length) {
       const r = res.monthData.rows[0];
@@ -880,13 +1005,11 @@
         let cls = '';
         if (c === 'W') cls = 'cal-yellow';
         else if (c === '0') cls = 'cal-orange';
-        else if (c === '50' || c === '70' || c === '100' || c === '200') cls = 'cal-red';
+        else if (c === '200') cls = 'cal-darkred';
+        else if (c === '50' || c === '70' || c === '100') cls = 'cal-red';
         else if (c === '1') cls = rm.includes('Ushir Hoil Free') ? 'cal-purple' : 'cal-green';
-        if (isFuture) {
-          ch += `<div class="cal-day" style="opacity:0.4; cursor:not-allowed; background:#f1f5f9;">${d}</div>`;
-        } else {
-          ch += `<div class="cal-day ${cls} ${dIso===isoDate?'cal-today':''}" onclick="openDayLog(${d},'${dIso}')">${d}</div>`;
-        }
+        if (isFuture) ch += `<div class="cal-day" style="opacity:0.4;cursor:not-allowed;background:#f1f5f9;">${d}</div>`;
+        else ch += `<div class="cal-day ${cls} ${dIso===isoDate?'cal-today':''}" onclick="openDayLog(${d},'${dIso}')">${d}</div>`;
       }
       document.getElementById('staffCalGrid').innerHTML = ch;
     }
@@ -894,12 +1017,12 @@
     function pairHtml(dateIso, label) {
       const dayLogs = (res.allSelfies || []).filter(l => l.date === dateIso);
       const pOut = dayLogs.find(l => l.type === 'OUT'), pIn = dayLogs.find(l => (l.type||'IN') === 'IN');
-      const card = (p, t) => p ? `<div class="photo-card"><img src="${p.url}" onclick="openImgModal('${p.url}')"><div class="photo-meta"><b>${t}</b><br>${p.time}</div></div>` : `<div class="photo-card"><div class="photo-pending">${t}: Pending</div></div>`;
-      return `<div style="font-size:12px;font-weight:800;margin:6px 0;">${label} (${dateIso})</div><div class="photo-pair">${card(pOut,'Check-out')}${card(pIn,'Check-in')}</div>`;
+      const card = (p, t) => p ? `<div class="photo-card"><img src="${p.url}" onclick="openImgModal('${p.url}')"><div class="photo-meta"><b>${t}</b><br>${fmtTime(p.time)}</div></div>` : `<div class="photo-card"><div style="height:105px;display:flex;align-items:center;justify-content:center;background:#f1f5f9;color:#64748b;font-weight:700;">${t}: Pending</div></div>`;
+      return `<div style="font-size:12px;font-weight:800;margin:6px 0;">${label} (${fmtDate(dateIso)})</div><div class="photo-pair">${card(pOut,'Check-out')}${card(pIn,'Check-in')}</div>`;
     }
     document.getElementById('staffRecentPhotos').innerHTML = pairHtml(isoDate,'आज') + pairHtml(yesterdayIso,'काल');
     const older = (res.allSelfies || []).filter(l => l.date < yesterdayIso);
-    document.getElementById('staffOldPhotos').innerHTML = older.map(p => `<div class="photo-card"><img src="${p.url}" onclick="openImgModal('${p.url}')"><div class="photo-meta">${p.date}<br>${p.type} ${p.time}</div></div>`).join('') || 'जुने फोटो नाहीत.';
+    document.getElementById('staffOldPhotos').innerHTML = older.map(p => `<div class="photo-card"><img src="${p.url}" onclick="openImgModal('${p.url}')"><div class="photo-meta">${fmtDate(p.date)}<br>${p.type==='IN'?'In':'Out'} ${fmtTime(p.time)}</div></div>`).join('') || 'जुने फोटो नाहीत.';
   }
 
   function openDayLog(day, dIso) {
@@ -910,32 +1033,25 @@
     const code = r.days[day] || '-';
     const rm = (r.dayRemarks && r.dayRemarks[day]) ? r.dayRemarks[day] : '-';
     const fine = (r.fineDetails || []).find(f => f.date === dIso);
-    document.getElementById('dayLogTitle').innerText = `दि. ${dIso} चा लॉग`;
+    document.getElementById('dayLogTitle').innerText = `${fmtDate(dIso)} चा लॉग`;
     document.getElementById('dayLogBody').innerHTML = `
-      <p><b>स्टेटस:</b> ${code === '1' ? 'Present' : code === 'W' ? 'Week Off' : code === '0' ? 'Leave' : code}</p>
-      <p><b>Check-in:</b> ${pIn ? `${pIn.time} (${pIn.gps})` : 'Pending'}</p>
-      <p><b>Check-out:</b> ${pOut ? `${pOut.time} (${pOut.gps})` : 'Pending'}</p>
-      <p><b>उशीर निरोप:</b> ${late ? `${late.type} (${late.time})` : 'नाही'}</p>
+      <p><b>स्टेटस:</b> ${code==='1'?'Present':code==='W'?'Week Off':code==='0'?'Approved Leave':code==='200'?'Absent (₹200 दंड)':code}</p>
+      <p><b>Check-in:</b> ${pIn ? `${fmtTime(pIn.time)} (${pIn.gps})` : 'Pending'}</p>
+      <p><b>Check-out:</b> ${pOut ? `${fmtTime(pOut.time)} (${pOut.gps})` : 'Pending'}</p>
+      ${late ? `<p><b>उशीर निरोप:</b> ${late.statusLabel} (${fmtTime(late.time)})</p>` : ''}
       <p><b>दंड:</b> ${fine ? `₹${fine.amount} (${fine.reason})` : '₹0'}</p>
-      <p><b>रिमार्क/कारण:</b> ${rm}</p>
-      <div class="photo-pair">
-        ${pOut ? `<img src="${pOut.url}" style="width:100%;border-radius:10px;" onclick="openImgModal('${pOut.url}')">` : ''}
-        ${pIn ? `<img src="${pIn.url}" style="width:100%;border-radius:10px;" onclick="openImgModal('${pIn.url}')">` : ''}
-      </div>`;
+      <p><b>रिमार्क:</b> ${rm}</p>`;
     document.getElementById('dayLogModal').classList.remove('hidden');
   }
 
   async function handleCheckoutClick() {
-    if (cache?.tomorrowBirthdays && cache.tomorrowBirthdays.length) {
-      alert(`🎉 उद्या ${cache.tomorrowBirthdays.join(', ')} चा वाढदिवस (Birthday) आहे!`);
-    }
+    if (cache?.tomorrowBirthdays && cache.tomorrowBirthdays.length) alert(`🎉 उद्या ${cache.tomorrowBirthdays.join(', ')} चा वाढदिवस (Birthday) आहे!`);
     const hr = new Date().getHours();
     if (hr < 20 && !(cache?.myEarlyOut && cache.myEarlyOut.status === 'Approved')) {
-      const reason = prompt('रात्री ८:०० च्या आधी Check-out साठी कारण लिहा (HR Approval साठी):');
+      const reason = prompt('रात्री 08:00 PM च्या आधी Check-out साठी कारण लिहा (HR Approval साठी):');
       if (!reason || !reason.trim()) return;
       const r = await apiCall({ action:'submitEarlyOut', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, reason:reason.trim() }, 'HR कडे परवानगी पाठवत आहे...');
-      alert(r.message); initAfterLogin(true);
-      return;
+      alert(r.message); initAfterLogin(true); return;
     }
     openCameraNow('OUT');
   }
@@ -948,15 +1064,10 @@
   }
   function onCameraFilePicked() {
     if (!document.getElementById('selfieInput').files.length) return;
-    if (currentSelfieType === 'OUT') {
-      document.getElementById('uploadOutBtn').classList.remove('hidden');
-    } else {
+    if (currentSelfieType === 'OUT') document.getElementById('uploadOutBtn').classList.remove('hidden');
+    else {
       document.getElementById('uploadSelfieBtn').classList.remove('hidden');
-      if (cameraClick && cameraClick.mins > 575) {
-        document.getElementById('carBlameBox').classList.remove('hidden');
-      } else {
-        document.getElementById('carBlameBox').classList.add('hidden');
-      }
+      document.getElementById('carBlameBox').classList.toggle('hidden', !(cameraClick && cameraClick.mins > 575));
     }
   }
   async function compressAndUploadSelfie(type) {
@@ -972,44 +1083,25 @@
       img.onload = async () => {
         const c = document.createElement('canvas'); const s = Math.min(1, 500/img.width); c.width = img.width*s; c.height = img.height*s;
         c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-        const r = await apiCall({
-          action:'uploadSelfie', type, empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch,
-          clickTimeStr:cameraClick?.timeStr, clickMins:cameraClick?.mins,
-          carBlameEmpId:carBlame[0], carBlameName:carBlame[1],
-          gpsDist:dist, nearestBranch, base64Data:c.toDataURL('image/jpeg',0.45)
-        });
+        const r = await apiCall({ action:'uploadSelfie', type, empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, clickTimeStr:cameraClick?.timeStr, clickMins:cameraClick?.mins, carBlameEmpId:carBlame[0], carBlameName:carBlame[1], gpsDist:dist, nearestBranch, base64Data:c.toDataURL('image/jpeg',0.45) });
         hideLoader(); alert(r.message); initAfterLogin(true);
       }; img.src = e.target.result;
     }; reader.readAsDataURL(f);
   }
 
-  function onLeaveDateChange() {
-    const f = document.getElementById('reqFromDate').value;
-    const tEl = document.getElementById('reqToDate');
-    if (!f) return;
-    tEl.value = f;
-    tEl.min = f;
-    document.getElementById('leaveWarningBox').classList.add('hidden');
-    document.getElementById('leaveSubmitBtn').disabled = false;
-  }
-
+  function onLeaveDateChange() { const f=document.getElementById('reqFromDate').value, t=document.getElementById('reqToDate'); if(!f) return; t.value=f; t.min=f; }
   function validateToDate() { const f=document.getElementById('reqFromDate'), t=document.getElementById('reqToDate'); if(t.value<f.value) t.value=f.value; }
 
   function toggleNext3WeekOffs() {
-    const chk = document.getElementById('chkSwap').checked;
-    const box = document.getElementById('swapDatesContainer');
+    const chk = document.getElementById('chkSwap').checked, box = document.getElementById('swapDatesContainer');
     box.classList.toggle('hidden', !chk);
     if (!chk) { box.innerHTML = ''; return; }
-
     const dt = new Date(); dt.setDate(dt.getDate() + 1);
-    let found = 0;
-    let h = `<div style="font-size:12px; font-weight:800; margin-bottom:6px;">पुढील ३ Week Off पैकी कोणत्या Week Off ला येणार आहे ते टिक करा:</div>`;
+    let found = 0, h = `<div style="font-size:12px;font-weight:800;margin-bottom:6px;">पुढील ३ Week Off पैकी कोणत्या Week Off ला येणार आहे ते टिक करा:</div>`;
     while (found < 3) {
-      if (dt.toLocaleDateString('en-US', { weekday: 'long' }) === currentUser.weekOff) {
+      if (dt.toLocaleDateString('en-US', { weekday:'long' }) === currentUser.weekOff) {
         const iso = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
-        h += `<label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; margin-bottom:4px;">
-          <input type="checkbox" name="swapChk" value="${iso}" style="width:auto;"> ${iso} (${currentUser.weekOff})
-        </label>`;
+        h += `<label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-bottom:4px;"><input type="checkbox" name="swapChk" value="${iso}" style="width:auto;"> ${fmtDate(iso)} (${currentUser.weekOff})</label>`;
         found++;
       }
       dt.setDate(dt.getDate() + 1);
@@ -1018,103 +1110,46 @@
   }
 
   async function openConflictPopup() {
-    const f = document.getElementById('reqFromDate').value;
-    const t = document.getElementById('reqToDate').value || f;
-    const reason = document.getElementById('reqLeaveReason').value.trim();
+    const f = document.getElementById('reqFromDate').value, t = document.getElementById('reqToDate').value || f, reason = document.getElementById('reqLeaveReason').value.trim();
     if (!f || !reason) return alert('तारीख आणि कारण लिहा!');
-
-    const now = new Date();
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const diffDays = Math.round((new Date(f + 'T00:00:00') - today) / 86400000);
-    const nowMins = now.getHours() * 60 + now.getMinutes();
-
-    if (diffDays < 0) return alert('मागील तारखेची सुट्टीची रिक्वेस्ट पाठवता येत नाही!');
-    if (diffDays === 0 && nowMins >= 570) {
-      return alert('आजच्या दिवशी सकाळी 09:30 नंतर apply होत नाही!');
-    }
-
-    const res = await apiCall({ action:'checkLeaveConflicts', branch:currentUser.branch, fromDate:f, toDate:t, empId:currentUser.empId }, 'Branchwise S1/S2 तपासत आहे...');
-    const opts = [];
+    const res = await apiCall({ action:'checkLeaveConflicts', branch:currentUser.branch, fromDate:f, toDate:t, empId:currentUser.empId }, 'तपासत आहे...');
     document.getElementById('conflictDetails').innerHTML = (res.data || []).map(c => {
-      const woByBr = {};
-      (c.weekOffStaff || []).forEach(s => {
-        if (!opts.find(o => o.empId === s.empId)) opts.push(s);
-        if (!woByBr[s.branch]) woByBr[s.branch] = [];
-        woByBr[s.branch].push(`${s.name}${s.category ? ' (' + s.category + ')' : ''}`);
-      });
-
-      const woHtml = Object.keys(woByBr).length
-        ? Object.keys(woByBr).map(br => `<div>• <b>${br} (Week Off):</b> ${woByBr[br].join(', ')}</div>`).join('')
-        : `<div>कोणाचाही Week Off नाही.</div>`;
-
-      const absHtml = (c.absentStaff || []).length
-        ? `<div style="margin-top:6px; padding:8px; background:#fee2e2; color:#991b1b; border-radius:8px; font-weight:700;">
-            ⚠️ या दिवशी <b>${c.absentStaff.map(a => `${a.name} (${a.branch}${a.category ? ' - ' + a.category : ''})`).join(', ')}</b> यांची leave approved आहे.<br>
-            तुम्ही वेगळा दिवस निवडा किंवा खूप important असेल तर request पाठवून HR ला कॉल करा.
-          </div>`
-        : '';
-
-      const clashHtml = (c.catClash || []).length
-        ? `<div style="margin-top:6px; padding:8px; background:#fee2e2; color:#991b1b; border-radius:8px; font-weight:700;">
-            ⚠️ आठवण: तुमच्या ब्रांचमधील समान कॅटेगरी (${c.myCat}) चे स्टाफ:<br>${c.catClash.join('<br>')}<br>
-            एकाच दिवशी २ ${c.myCat} ला सुट्टी शक्यतो दिली जात नाही.
-          </div>`
-        : '';
-
-      return `<div style="padding:8px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:8px;">
-        <div style="font-weight:800; color:#1e293b; margin-bottom:4px;">📅 ${c.displayDate}</div>
-        ${woHtml}${absHtml}${clashHtml}
+      const opts = `<option value="None|None">-- कोणीही नाही --</option>` + (c.weekOffStaff || []).map(o =>
+        o.bookedBy ? `<option value="" disabled>🔒 ${o.name} (${o.branch}) — Already ${o.bookedStatus} (${o.bookedBy})</option>`
+                   : `<option value="${o.empId}|${o.name}">${o.name} (${o.branch})</option>`).join('');
+      return `<div style="padding:8px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:8px;">
+        <div style="font-weight:800;margin-bottom:4px;">${c.displayDate}</div>
+        ${(c.absentStaff||[]).length ? `<div style="color:#991b1b;font-size:11px;margin-bottom:4px;">⚠️ सुट्टीवर: ${c.absentStaff.map(a=>a.name).join(', ')}</div>` : ''}
+        <select class="dayCoverSel" data-date="${c.date}">${opts}</select>
       </div>`;
     }).join('');
-
-    document.getElementById('coverStaffSelect').innerHTML =
-      `<option value="None|None">-- Select --</option>` +
-      opts.map(o => {
-        if (o.bookedBy) {
-          return `<option value="" disabled>🔒 ${o.name} (${o.branch}) — Already ${o.bookedStatus} (${o.bookedBy})</option>`;
-        }
-        return `<option value="${o.empId}|${o.name}">${o.name} (${o.branch}${o.category ? ' - ' + o.category : ''})</option>`;
-      }).join('');
-
     document.getElementById('conflictModal').classList.remove('hidden');
   }
 
   async function confirmLeaveSubmit() {
-    const cov = (document.getElementById('coverStaffSelect').value||'None|None').split('|');
+    const f = document.getElementById('reqFromDate').value, t = document.getElementById('reqToDate').value || f, reason = document.getElementById('reqLeaveReason').value.trim();
     const swapDates = Array.from(document.querySelectorAll('input[name="swapChk"]:checked')).map(c => c.value);
-    const f = document.getElementById('reqFromDate').value;
-    const t = document.getElementById('reqToDate').value || f;
-    const reason = document.getElementById('reqLeaveReason').value.trim();
+    const coverPlan = Array.from(document.querySelectorAll('.dayCoverSel')).map(sel => {
+      const p = (sel.value || 'None|None').split('|');
+      return { date: sel.getAttribute('data-date'), empId: p[0], name: p[1] };
+    });
     document.getElementById('conflictModal').classList.add('hidden');
-
-    const r = await apiCall({
-      action:'submitLeave',
-      empId:currentUser.empId,
-      name:currentUser.name,
-      branch:currentUser.branch,
-      fromDate:f,
-      toDate:t,
-      reason:reason,
-      adjustWeekOff:document.getElementById('chkSwap').checked,
-      swapWorkDates:swapDates,
-      coverEmpId:cov[0],
-      coverStaff:cov[1]
-    }, 'पाठवत आहे...');
-
+    const r = await apiCall({ action:'submitLeave', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, fromDate:f, toDate:t, reason, adjustWeekOff:document.getElementById('chkSwap').checked, swapWorkDates:swapDates, coverPlan }, 'पाठवत आहे...');
     alert(r.message);
     if (r.success) {
       const baseUrl = window.location.origin + window.location.pathname;
-      const hasCover = cov[0] && cov[0] !== 'None';
-      if (hasCover) {
-        const covEmp = (allEmployeesList || []).find(e => e.empId === cov[0]);
-        let mob = (covEmp && covEmp.mobile) ? String(covEmp.mobile).replace(/\D/g, '') : '';
-        if (mob.length === 10) mob = '91' + mob;
-        const appLink = `${baseUrl}?tab=stTabHome`;
-        const waText = `*सुट्टी कव्हर विनंती (Backup Request)*\n${currentUser.name} ला दि. ${f}${t !== f ? ' ते ' + t : ''} रोजी सुट्टी पाहिजे आहे.\nकारण: ${reason}\n\nत्याच्या जागी तुम्हाला यायला सांगितले आहे. कृपया खालील लिंकवरून 'हो' किंवा 'नाही' कळवा:\n${appLink}`;
-        window.open(`https://wa.me/${mob}?text=` + encodeURIComponent(waText), '_blank');
+      const validCovers = coverPlan.filter(p => p.empId && p.empId !== 'None');
+      if (validCovers.length) {
+        document.getElementById('waMultiList').innerHTML = validCovers.map(p => {
+          const emp = (allEmployeesList || []).find(e => e.empId === p.empId);
+          let mob = (emp && emp.mobile) ? String(emp.mobile).replace(/\D/g, '') : '';
+          if (mob.length === 10) mob = '91' + mob;
+          const waText = `*सुट्टी कव्हर विनंती*\n${currentUser.name} ला दि. ${fmtDate(p.date)} रोजी सुट्टी पाहिजे आहे.\nकारण: ${reason}\nकृपया 'हो' किंवा 'नाही' कळवा:\n${baseUrl}?tab=stTabHome`;
+          return `<a href="https://wa.me/${mob}?text=${encodeURIComponent(waText)}" target="_blank" style="display:block;text-decoration:none;margin-bottom:8px;"><button type="button" class="ok" style="width:100%;">📲 ${fmtDate(p.date)} — ${p.name} ला WhatsApp</button></a>`;
+        }).join('');
+        document.getElementById('waMultiModal').classList.remove('hidden');
       } else {
-        const appLink = `${baseUrl}?tab=mgrTabApprovals`;
-        const waText = `*नवीन सुट्टीची विनंती (Leave Request)*\nनाव: ${currentUser.name} (${currentUser.branch})\nतारीख: ${f}${t !== f ? ' ते ' + t : ''}\nकारण: ${reason}\n\nमंजुरीसाठी येथे क्लिक करा:\n${appLink}`;
+        const waText = `*नवीन सुट्टीची विनंती*\nनाव: ${currentUser.name} (${currentUser.branch})\nतारीख: ${fmtDate(f)}${t!==f?' → '+fmtDate(t):''}\nकारण: ${reason}\nमंजुरीसाठी:\n${baseUrl}?tab=mgrTabApprovals`;
         window.open('https://wa.me/918087553421?text=' + encodeURIComponent(waText), '_blank');
       }
     }
@@ -1123,102 +1158,65 @@
 
   async function replyCover(btn, reqId, reply, reqName, fDate, reqBranch) {
     btn.parentElement.querySelectorAll('button').forEach(b => b.disabled = true);
-    const r = await apiCall({ action:'coverReplyLeave', reqId, reply }, 'उत्तर सेव्ह होत आहे...');
+    const r = await apiCall({ action:'coverReplyLeave', reqId, reply, empId:currentUser.empId, date:fDate }, 'सेव्ह होत आहे...');
     alert(r.message);
     if (r.success) {
-      const baseUrl = window.location.origin + window.location.pathname;
-      const appLink = `${baseUrl}?tab=mgrTabApprovals`;
-      const statusTxt = reply === 'Yes'
-        ? `मी यायला *तयार आहे (Approve)* ✅`
-        : `मी येऊ शकत *नाही (Reject)* ❌`;
-      const waText = `*सुट्टी कव्हर उत्तर (HR साठी)*\n${reqName} (${reqBranch}) ला दि. ${fDate} रोजी सुट्टी पाहिजे आहे आणि त्याच्या जागी मला (${currentUser.name}) यायला सांगितले आहे.\n\nमाझे उत्तर: ${statusTxt}\n\nमंजुरीसाठी येथे क्लिक करा:\n${appLink}`;
+      const waText = `*सुट्टी कव्हर उत्तर (HR साठी)*\n${reqName} (${reqBranch}) — दि. ${fmtDate(fDate)}\nबॅकअप: ${currentUser.name}\nउत्तर: ${reply==='Yes'?'हो, येईन ✅':'नाही ❌'}`;
       window.open('https://wa.me/918087553421?text=' + encodeURIComponent(waText), '_blank');
     }
-    document.getElementById('tile_' + reqId)?.remove();
+    btn.closest('.appr-card')?.remove();
     initAfterLogin(true);
   }
 
-  async function replyCar(cId, reply) {
-    const r = await apiCall({ action:'replyCarVerify', cId, reply }, 'सेव्ह होत आहे...');
-    alert(r.message);
-    document.getElementById('car_' + cId)?.remove();
-    initAfterLogin(true);
-  }
-
-  async function actCarMgr(cId, chargeWho) {
-    const r = await apiCall({ action:'mgrResolveCar', cId, chargeWho }, 'सेव्ह होत आहे...');
-    alert(r.message);
-    initAfterLogin(true);
-  }
+  async function replyCar(cId, reply) { const r = await apiCall({ action:'replyCarVerify', cId, reply }, 'सेव्ह होत आहे...'); alert(r.message); document.getElementById('car_'+cId)?.remove(); initAfterLogin(true); }
+  async function actCarMgr(cId, chargeWho) { const r = await apiCall({ action:'mgrResolveCar', cId, chargeWho }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
 
   async function submitPhotoPerm() {
     const w = (document.getElementById('permWitness').value || '').split('|');
     if (!w[0]) return alert('कृपया Eye Witness निवडा!');
-    const d = document.getElementById('permDate').value;
-    const rsn = document.getElementById('permReason').value.trim();
-    const r = await apiCall({
-      action: 'submitPhotoPerm',
-      empId: currentUser.empId,
-      name: currentUser.name,
-      branch: currentUser.branch,
-      date: d,
-      witnessEmpId: w[0],
-      witnessName: w[1],
-      reason: rsn
-    }, 'पाठवत आहे...');
+    const d = document.getElementById('permDate').value, rsn = document.getElementById('permReason').value.trim();
+    const r = await apiCall({ action:'submitPhotoPerm', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, date:d, witnessEmpId:w[0], witnessName:w[1], reason:rsn }, 'पाठवत आहे...');
     alert(r.message);
     if (r.success) {
-      const covEmp = (allEmployeesList || []).find(e => e.empId === w[0]);
-      let mob = (covEmp && covEmp.mobile) ? String(covEmp.mobile).replace(/\D/g, '') : '';
+      const emp = (allEmployeesList || []).find(e => e.empId === w[0]);
+      let mob = (emp && emp.mobile) ? String(emp.mobile).replace(/\D/g, '') : '';
       if (mob.length === 10) mob = '91' + mob;
-      const appLink = `${window.location.origin + window.location.pathname}?tab=stTabHome`;
-      const waText = `*फोटो विसरला साक्षीदार विनंती*\n${currentUser.name} चा दि. ${d} रोजी Check-in सेल्फी राहिला आहे.\nकारण: ${rsn || '-'}\n\nकृपया खालील लिंकवरून 'हो' किंवा 'नाही' कळवा:\n${appLink}`;
+      const waText = `*फोटो विसरला साक्षीदार विनंती*\n${currentUser.name} चा दि. ${fmtDate(d)} रोजी सेल्फी राहिला आहे.\nकारण: ${rsn||'-'}\nउत्तर द्या:\n${window.location.origin+window.location.pathname}?tab=stTabHome`;
       window.open(`https://wa.me/${mob}?text=` + encodeURIComponent(waText), '_blank');
     }
     initAfterLogin(true);
   }
 
   async function replyWitnessPerm(permId, reply, reqName, dStr, reqBranch) {
-    const r = await apiCall({ action: 'witnessPhotoPerm', permId, reply }, 'सेव्ह होत आहे...');
+    const r = await apiCall({ action:'witnessPhotoPerm', permId, reply }, 'सेव्ह होत आहे...');
     alert(r.message);
     if (r.success) {
-      const appLink = `${window.location.origin + window.location.pathname}?tab=mgrTabApprovals`;
-      const stTxt = reply === 'Yes' ? 'हो, तो वेळेवर आला होता ✅' : 'नाही ❌';
-      const waText = `*फोटो परमिशन साक्षीदार उत्तर (HR साठी)*\n${reqName} (${reqBranch}) — दि. ${dStr}\nसाक्षीदार: ${currentUser.name}\nउत्तर: ${stTxt}\n\nमंजुरीसाठी येथे क्लिक करा:\n${appLink}`;
+      const waText = `*फोटो परमिशन साक्षीदार उत्तर*\n${reqName} (${reqBranch}) — दि. ${fmtDate(dStr)}\nसाक्षीदार: ${currentUser.name}\nउत्तर: ${reply==='Yes'?'हो, वेळेवर आला होता ✅':'नाही ❌'}`;
       window.open('https://wa.me/918087553421?text=' + encodeURIComponent(waText), '_blank');
     }
-    document.getElementById('perm_' + permId)?.remove();
+    document.getElementById('perm_'+permId)?.remove();
     initAfterLogin(true);
   }
 
   function renderEmpTable() {
     document.getElementById('empListTable').innerHTML = `<thead><tr><th>नाव</th><th>Category</th><th>Week Off</th><th>Save</th></tr></thead><tbody>` +
-      allEmployeesList.map(e => `<tr><td><b>${e.name}</b></td>
-        <td><select id="cat_${e.empId}"><option value="" ${!e.category?'selected':''}>-</option><option value="S1" ${e.category==='S1'?'selected':''}>S1</option><option value="S2" ${e.category==='S2'?'selected':''}>S2</option></select></td>
-        <td>${e.weekOff}</td>
-        <td><button type="button" class="ok" onclick="saveCat('${e.empId}')">Save</button></td></tr>`).join('') + `</tbody>`;
+      allEmployeesList.map(e => `<tr><td><b>${e.name}</b></td><td><select id="cat_${e.empId}"><option value="" ${!e.category?'selected':''}>-</option><option value="S1" ${e.category==='S1'?'selected':''}>S1</option><option value="S2" ${e.category==='S2'?'selected':''}>S2</option></select></td><td>${e.weekOff}</td><td><button type="button" class="ok" onclick="saveCat('${e.empId}')">Save</button></td></tr>`).join('') + `</tbody>`;
   }
   async function saveCat(id) { const r = await apiCall({ action:'updateEmpDetails', empId:id, category:document.getElementById('cat_'+id).value }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
 
-  function renderAdminLeaves(l) { document.getElementById('hrLeaveList').innerHTML = (l||[]).map(x=>`<div class="appr-card"><div class="appr-head"><span>${x.name}</span><span>${x.hrStatus}</span></div><div class="appr-meta">${x.fromDate} • ${x.reason}</div>${x.hrStatus==='Pending'?`<button class="ok" onclick="actLeave('${x.reqId}','Admin','Approved')">Approve</button>`:''}</div>`).join('')||'नाही.'; }
+  function renderAdminLeaves(l) { document.getElementById('hrLeaveList').innerHTML = (l||[]).map(x=>`<div class="appr-card"><div class="appr-head"><span>${x.name}</span><span>${x.hrStatus}</span></div><div class="appr-meta">${fmtDate(x.fromDate)} • ${x.reason}</div>${x.hrStatus==='Pending'?`<button class="ok" onclick="actLeave('${x.reqId}','Admin','Approved')">Approve</button>`:''}</div>`).join('')||'नाही.'; }
   function renderAdminPerms(p) {
-    document.getElementById('adminPermList').innerHTML = (p||[]).map(x=>`
-      <div class="appr-card"><div class="appr-head"><span>${x.name}</span><span class="badge ${x.status==='Approved'?'badge-green':(x.status==='Rejected'?'badge-red':'badge-yellow')}">${x.status}</span></div>
-      <div class="appr-meta">${x.date} • Witness: <b>${x.witnessName}</b> (${x.witnessReply})${x.reason ? `<br>कारण: ${x.reason}` : ''}</div>
-      ${x.status==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actPerm('${x.permId}','Approved')">Approve</button><button type="button" class="danger" onclick="actPerm('${x.permId}','Rejected')">Reject</button></div>` : ''}</div>`).join('')||'नाही.';
+    document.getElementById('adminPermList').innerHTML = (p||[]).map(x=>{
+      const bt = (x.status==='Approved'&&x.witnessReply==='Yes')?'Approved':(x.status==='Rejected'?'Rejected':(x.witnessReply==='Pending'?'Witness Pending':x.status));
+      const bc = bt==='Approved'?'badge-green':(bt==='Rejected'?'badge-red':'badge-yellow');
+      return `<div class="appr-card"><div class="appr-head"><span>${x.name}</span><span class="badge ${bc}">${bt}</span></div><div class="appr-meta">${fmtDate(x.date)} • Witness: <b>${x.witnessName}</b> (${x.witnessReply})</div>${x.status==='Pending'?`<div class="appr-actions"><button type="button" class="ok" onclick="actPerm('${x.permId}','Approved')">Approve</button><button type="button" class="danger" onclick="actPerm('${x.permId}','Rejected')">Reject</button></div>`:''}</div>`;
+    }).join('')||'नाही.';
   }
   async function sendLateInfo() { const r = await apiCall({ action:'submitLate', empId:currentUser.empId, name:currentUser.name }, 'नोंद होत आहे...'); alert(r.message); initAfterLogin(true); }
   async function submitWoWork() { const r = await apiCall({ action:'submitWeekOffWork', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
   async function submitGrievance() { const r = await apiCall({ action:'submitGrievance', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, subject:document.getElementById('grievSub').value, message:document.getElementById('grievMsg').value }, 'पाठवत आहे...'); alert(r.message); initAfterLogin(true); }
   async function saveProfile() { const r = await apiCall({ action:'updateProfile', empId:currentUser.empId, newPin:document.getElementById('profNewPin').value, dob:document.getElementById('profDob').value }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
-  async function actLeave(reqId, role, decision) {
-    const r = await apiCall({ action:'processLeave', reqId, role, decision }, 'सेव्ह होत आहे...');
-    alert(r.message);
-    if (r.openWA && r.waText) {
-      window.open('https://wa.me/?text=' + encodeURIComponent(r.waText), '_blank');
-    }
-    initAfterLogin(true);
-  }
+  async function actLeave(reqId, role, decision) { const r = await apiCall({ action:'processLeave', reqId, role, decision }, 'सेव्ह होत आहे...'); alert(r.message); if (r.openWA && r.waText) window.open('https://wa.me/?text=' + encodeURIComponent(r.waText), '_blank'); initAfterLogin(true); }
   async function actPerm(id, decision) { const r = await apiCall({ action:'processPhotoPerm', permId:id, decision }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
   async function actEarly(id, decision) { const r = await apiCall({ action:'processEarlyOut', eId:id, decision }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
 </script>
