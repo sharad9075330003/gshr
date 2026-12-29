@@ -70,7 +70,7 @@
     .cal-darkred { border-color:#991b1b; color:#fff; background:#b91c1c; }
     .cal-orange { border-color:#f97316; color:#9a3412; background:#ffedd5; }
     .cal-purple { border-color:#9333ea; color:#6b21a8; background:#f3e8ff; }
-    .cal-today { box-shadow:0 0 0 2px #0f172a; font-weight:900; }
+    .cal-today { transform:scale(1.18); font-weight:900; box-shadow:0 3px 8px rgba(15,23,42,0.18); position:relative; z-index:2; }
     .legend { display:flex; flex-wrap:wrap; gap:8px; font-size:11px; margin-top:10px; justify-content:center; }
     .leg-dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:3px; }
 
@@ -115,6 +115,16 @@
     table.sheet { width:100%; border-collapse:collapse; font-size:11.5px; background:#fff; }
     table.sheet th, table.sheet td { border:1px solid #cbd5e1; padding:6px 7px; text-align:center; white-space:nowrap; }
     table.sheet thead th { background:#1e293b; color:#fff; }
+
+    /* First 6 columns frozen with solid background */
+    table.freeze-tbl th:nth-child(1), table.freeze-tbl td:nth-child(1) { position:sticky; left:0; z-index:3; min-width:34px; background:#fff; }
+    table.freeze-tbl th:nth-child(2), table.freeze-tbl td:nth-child(2) { position:sticky; left:34px; z-index:3; min-width:140px; text-align:left; background:#fff; }
+    table.freeze-tbl th:nth-child(3), table.freeze-tbl td:nth-child(3) { position:sticky; left:174px; z-index:3; min-width:46px; background:#fff; }
+    table.freeze-tbl th:nth-child(4), table.freeze-tbl td:nth-child(4) { position:sticky; left:220px; z-index:3; min-width:32px; background:#fff; }
+    table.freeze-tbl th:nth-child(5), table.freeze-tbl td:nth-child(5) { position:sticky; left:252px; z-index:3; min-width:32px; background:#fff; }
+    table.freeze-tbl th:nth-child(6), table.freeze-tbl td:nth-child(6) { position:sticky; left:284px; z-index:3; min-width:32px; background:#fff; border-right:2px solid #94a3b8; }
+    table.freeze-tbl thead th:nth-child(-n+6) { z-index:4; background:#1e293b; color:#fff; }
+
     .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin-bottom:10px; }
     .hidden { display:none !important; }
     .login-wrap { max-width:370px; margin:40px auto; padding:0 14px; }
@@ -190,6 +200,13 @@
       <div class="hero-sun" id="greetIcon">☀️</div>
       <div class="sky-date" id="greetDate">-</div>
     </div>
+  </div>
+</div>
+
+<!-- Birthday Banner (Only visible when someone has a birthday today) -->
+<div id="todayBdayBanner" class="hidden" style="max-width:1100px;margin:8px auto 0;padding:0 12px;">
+  <div style="background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:9px 14px;border-radius:14px;font-size:13px;font-weight:800;text-align:center;">
+    🎉 आज <span id="todayBdayNames"></span> यांचा वाढदिवस आहे!
   </div>
 </div>
 
@@ -483,13 +500,22 @@
   const isoMonth = isoDate.slice(0, 7);
   ['reqFromDate','reqToDate','permDate'].forEach(id => { const e = document.getElementById(id); if (e) e.value = isoDate; });
 
-  // Unified Date & Time formatters (e.g. "29 Dec 2026" and "10:10 AM")
   function fmtDate(iso) {
     if (!iso) return '-';
-    const d = new Date(String(iso).slice(0, 10) + 'T00:00:00');
-    if (isNaN(d.getTime())) return iso;
+    const s = String(iso).trim();
+    const d = (s.length >= 10 && /^\d{4}-\d{2}-\d{2}/.test(s)) ? new Date(s.slice(0,10) + 'T00:00:00') : new Date(s);
+    if (isNaN(d.getTime())) return s;
     const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     return `${d.getDate()} ${m[d.getMonth()]} ${d.getFullYear()}`;
+  }
+  function fmtDateWithDay(val) {
+    if (!val) return '-';
+    const s = String(val).trim();
+    const d = (s.length >= 10 && /^\d{4}-\d{2}-\d{2}/.test(s)) ? new Date(s.slice(0,10) + 'T00:00:00') : new Date(s);
+    if (isNaN(d.getTime())) return s;
+    const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const wd = ['रविवार','सोमवार','मंगळवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'];
+    return `${d.getDate()} ${m[d.getMonth()]} ${d.getFullYear()} [${wd[d.getDay()]}]`;
   }
   function fmtTime(t) {
     if (!t || !String(t).includes(':')) return t || '-';
@@ -567,7 +593,7 @@
   async function updateDynamicSkyIcon() {
     const iconEl = document.getElementById('greetIcon');
     const dateEl = document.getElementById('greetDate');
-    if (dateEl) dateEl.innerText = fmtDate(isoDate);
+    if (dateEl) dateEl.innerText = fmtDateWithDay(isoDate);
     if (!iconEl) return;
     const hr = new Date().getHours();
     if (hr < 6 || hr >= 18) { iconEl.innerText = getMoonEmojiByPhase(); return; }
@@ -672,7 +698,7 @@
       return tr + `</tr>`;
     }).join('') + `</tbody>`;
     const f = monthData.fund || {};
-    el.innerHTML = `<table class="sheet">${hdr}${body}</table>
+    el.innerHTML = `<table class="sheet freeze-tbl">${hdr}${body}</table>
       <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;font-weight:700;">
         <span>मागील: ₹${f.prevBalance||0}</span>
         <span style="color:#dc2626;">एकूण दंड: ₹${f.currentFine||0}</span>
@@ -686,7 +712,12 @@
     const lTbl = document.getElementById(`${prefix}RepLeaveTbl`);
     if (lTbl) {
       lTbl.innerHTML = `<table class="sheet"><thead><tr><th>नाव</th><th>ब्रांच</th><th>तारीख</th><th>कारण</th><th>Swap WO</th><th>Backup</th><th>स्टेटस</th></tr></thead><tbody>` +
-        ((res.leaves || []).map(l => `<tr><td><b>${l.name}</b></td><td>${l.branch}</td><td>${fmtDate(l.fromDate)}${l.toDate&&l.toDate!==l.fromDate?' → '+fmtDate(l.toDate):''}</td><td>${l.reason}</td><td>${l.swapWorkDates||'-'}</td><td>${l.coverStaff&&l.coverStaff!=='None'?l.coverStaff:'-'}</td><td><b>${l.finalStatus}</b></td></tr>`).join('') || '<tr><td colspan="7">नोंद नाही</td></tr>') + `</tbody></table>`;
+        ((res.leaves || []).map(l => {
+          const swapFormatted = l.swapWorkDates
+            ? String(l.swapWorkDates).split(',').map(s => fmtDateWithDay(s.trim())).join(', ')
+            : '-';
+          return `<tr><td><b>${l.name}</b></td><td>${l.branch}</td><td>${fmtDate(l.fromDate)}${l.toDate&&l.toDate!==l.fromDate?' → '+fmtDate(l.toDate):''}</td><td>${l.reason}</td><td>${swapFormatted}</td><td>${l.coverStaff&&l.coverStaff!=='None'?l.coverStaff:'-'}</td><td><b>${l.finalStatus}</b></td></tr>`;
+        }).join('') || '<tr><td colspan="7">नोंद नाही</td></tr>') + `</tbody></table>`;
     }
     const pTbl = document.getElementById(`${prefix}RepPhotoTbl`);
     if (pTbl) {
@@ -733,6 +764,16 @@
     const res = await apiCall({ action:'bootstrap', role:currentUser.role, branch:currentUser.branch, empId:currentUser.empId, monthStr:isoMonth }, silent ? '' : 'डेटा लोड होत आहे...');
     if (!res.success) return;
     cache = res; allEmployeesList = res.employees || []; branchGpsMap = res.branchGps || {};
+
+    const bBanner = document.getElementById('todayBdayBanner');
+    if (bBanner) {
+      if (res.birthdays && res.birthdays.length) {
+        document.getElementById('todayBdayNames').innerText = res.birthdays.join(', ');
+        bBanner.classList.remove('hidden');
+      } else {
+        bBanner.classList.add('hidden');
+      }
+    }
 
     if (currentUser.role === 'Admin') {
       document.getElementById('adminView').classList.remove('hidden');
@@ -803,7 +844,8 @@
     return isLate || (distMatch ? Number(distMatch[1]) > 150 : false);
   }
   function renderHRPhotoGrids(inId, outId, oldId, res) {
-    const staff = (res.activeEmps || []).filter(e => e.role === 'Staff' && (activeBranchFilter === 'All' || e.branch === activeBranchFilter));
+    const isNoSelfieStaff = n => { const u = String(n||'').toUpperCase(); return u.includes('VAISHALI PALANGE') || u.includes('MANISHA CHAVAN'); };
+    const staff = (res.activeEmps || []).filter(e => e.role === 'Staff' && !isNoSelfieStaff(e.name) && (activeBranchFilter === 'All' || e.branch === activeBranchFilter));
     const todayLogs = (res.allSelfies || []).filter(l => l.date === isoDate);
 
     function buildSection(type) {
@@ -857,7 +899,11 @@
         </div>
       </div>`).join('');
   }
-  async function woDec(id, name, d) { const r = await apiCall({ action:'markWeekOffDecision', empId:id, name, dateStr:isoDate, decision:d }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
+  async function woDec(id, name, d) {
+    event?.target?.closest('.appr-card')?.remove();
+    const r = await apiCall({ action:'markWeekOffDecision', empId:id, name, dateStr:isoDate, decision:d });
+    alert(r.message); initAfterLogin(true);
+  }
 
   function renderManagerApprovals(res) {
     document.getElementById('mgrCarList').innerHTML = (res.carVerifies || []).map(c => `
@@ -878,8 +924,9 @@
     document.getElementById('mgrLeaveList').innerHTML = allLeaves.map(l => {
       const clashes = allLeaves.filter(o => o.reqId !== l.reqId && !String(o.finalStatus||'').includes('Rejected') && l.fromDate <= (o.toDate||o.fromDate) && (l.toDate||l.fromDate) >= o.fromDate);
       const clashAlert = clashes.length ? `<div style="margin:6px 0;padding:7px;background:#fee2e2;color:#991b1b;border-radius:8px;font-size:11px;font-weight:700;">⚠️ त्याच तारखेला ${clashes.map(c=>`${c.name} (${c.branch} - ${c.finalStatus})`).join(', ')} यांची सुट्टी आहे!</div>` : '';
+      const swapFormatted = l.swapWorkDates ? String(l.swapWorkDates).split(',').map(s => fmtDateWithDay(s.trim())).join(', ') : '';
       return `<div class="appr-card"><div class="appr-head"><span>${l.name}</span><span class="badge ${l.managerStatus==='Approved'?'badge-green':'badge-yellow'}">${l.managerStatus}</span></div>
-      <div class="appr-meta">${fmtDate(l.fromDate)}${l.toDate&&l.toDate!==l.fromDate?' → '+fmtDate(l.toDate):''} • ${l.reason}${l.swapWorkDates?`<br>Swap WO: <b>${l.swapWorkDates}</b>`:''}${l.coverStaff&&l.coverStaff!=='None'?`<br>Backup: <b>${l.coverStaff}</b> (${l.coverStatus})`:''}</div>
+      <div class="appr-meta">${fmtDate(l.fromDate)}${l.toDate&&l.toDate!==l.fromDate?' → '+fmtDate(l.toDate):''} • ${l.reason}${swapFormatted?`<br>Swap WO: <b>${swapFormatted}</b>`:''}${l.coverStaff&&l.coverStaff!=='None'?`<br>Backup: <b>${l.coverStaff}</b> (${l.coverStatus})`:''}</div>
       ${clashAlert}
       ${l.managerStatus==='Pending' ? `<div class="appr-actions"><button type="button" class="ok" onclick="actLeave('${l.reqId}','Manager','Approved')">Approve</button><button type="button" class="danger" onclick="actLeave('${l.reqId}','Manager','Rejected')">Reject</button></div>` : ''}</div>`;
     }).join('') || 'विनंती नाही.';
@@ -952,7 +999,6 @@
     document.getElementById('profDob').value = currentUser.dob || '';
     document.getElementById('profInfo').innerHTML = `<h3>${currentUser.name}</h3><p style="font-size:12px;color:#64748b;">Employee ID: <b>${currentUser.empId}</b><br>Role: <b>${getRoleBadgeText(currentUser)}</b> | Branch: <b>${currentUser.branch}</b></p>`;
 
-    // Incoming Requests (multi-day backup cover + car verify + photo witness)
     let incHtml = '';
     (res.leaves || []).forEach(l => {
       (l.coverPlan || []).forEach(p => {
@@ -1033,7 +1079,7 @@
     const code = r.days[day] || '-';
     const rm = (r.dayRemarks && r.dayRemarks[day]) ? r.dayRemarks[day] : '-';
     const fine = (r.fineDetails || []).find(f => f.date === dIso);
-    document.getElementById('dayLogTitle').innerText = `${fmtDate(dIso)} चा लॉग`;
+    document.getElementById('dayLogTitle').innerText = `${fmtDateWithDay(dIso)} चा लॉग`;
     document.getElementById('dayLogBody').innerHTML = `
       <p><b>स्टेटस:</b> ${code==='1'?'Present':code==='W'?'Week Off':code==='0'?'Approved Leave':code==='200'?'Absent (₹200 दंड)':code}</p>
       <p><b>Check-in:</b> ${pIn ? `${fmtTime(pIn.time)} (${pIn.gps})` : 'Pending'}</p>
@@ -1101,7 +1147,7 @@
     while (found < 3) {
       if (dt.toLocaleDateString('en-US', { weekday:'long' }) === currentUser.weekOff) {
         const iso = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
-        h += `<label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-bottom:4px;"><input type="checkbox" name="swapChk" value="${iso}" style="width:auto;"> ${fmtDate(iso)} (${currentUser.weekOff})</label>`;
+        h += `<label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-bottom:4px;"><input type="checkbox" name="swapChk" value="${iso}" style="width:auto;"> ${fmtDateWithDay(iso)}</label>`;
         found++;
       }
       dt.setDate(dt.getDate() + 1);
@@ -1157,19 +1203,18 @@
   }
 
   async function replyCover(btn, reqId, reply, reqName, fDate, reqBranch) {
-    btn.parentElement.querySelectorAll('button').forEach(b => b.disabled = true);
-    const r = await apiCall({ action:'coverReplyLeave', reqId, reply, empId:currentUser.empId, date:fDate }, 'सेव्ह होत आहे...');
+    btn.closest('.appr-card')?.remove();
+    const r = await apiCall({ action:'coverReplyLeave', reqId, reply, empId:currentUser.empId, date:fDate });
     alert(r.message);
     if (r.success) {
       const waText = `*सुट्टी कव्हर उत्तर (HR साठी)*\n${reqName} (${reqBranch}) — दि. ${fmtDate(fDate)}\nबॅकअप: ${currentUser.name}\nउत्तर: ${reply==='Yes'?'हो, येईन ✅':'नाही ❌'}`;
       window.open('https://wa.me/918087553421?text=' + encodeURIComponent(waText), '_blank');
     }
-    btn.closest('.appr-card')?.remove();
     initAfterLogin(true);
   }
 
-  async function replyCar(cId, reply) { const r = await apiCall({ action:'replyCarVerify', cId, reply }, 'सेव्ह होत आहे...'); alert(r.message); document.getElementById('car_'+cId)?.remove(); initAfterLogin(true); }
-  async function actCarMgr(cId, chargeWho) { const r = await apiCall({ action:'mgrResolveCar', cId, chargeWho }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
+  async function replyCar(cId, reply) { document.getElementById('car_'+cId)?.remove(); const r = await apiCall({ action:'replyCarVerify', cId, reply }); alert(r.message); initAfterLogin(true); }
+  async function actCarMgr(cId, chargeWho) { event?.target?.closest('.appr-card')?.remove(); const r = await apiCall({ action:'mgrResolveCar', cId, chargeWho }); alert(r.message); initAfterLogin(true); }
 
   async function submitPhotoPerm() {
     const w = (document.getElementById('permWitness').value || '').split('|');
@@ -1188,13 +1233,13 @@
   }
 
   async function replyWitnessPerm(permId, reply, reqName, dStr, reqBranch) {
-    const r = await apiCall({ action:'witnessPhotoPerm', permId, reply }, 'सेव्ह होत आहे...');
+    document.getElementById('perm_'+permId)?.remove();
+    const r = await apiCall({ action:'witnessPhotoPerm', permId, reply });
     alert(r.message);
     if (r.success) {
       const waText = `*फोटो परमिशन साक्षीदार उत्तर*\n${reqName} (${reqBranch}) — दि. ${fmtDate(dStr)}\nसाक्षीदार: ${currentUser.name}\nउत्तर: ${reply==='Yes'?'हो, वेळेवर आला होता ✅':'नाही ❌'}`;
       window.open('https://wa.me/918087553421?text=' + encodeURIComponent(waText), '_blank');
     }
-    document.getElementById('perm_'+permId)?.remove();
     initAfterLogin(true);
   }
 
@@ -1216,9 +1261,9 @@
   async function submitWoWork() { const r = await apiCall({ action:'submitWeekOffWork', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
   async function submitGrievance() { const r = await apiCall({ action:'submitGrievance', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, subject:document.getElementById('grievSub').value, message:document.getElementById('grievMsg').value }, 'पाठवत आहे...'); alert(r.message); initAfterLogin(true); }
   async function saveProfile() { const r = await apiCall({ action:'updateProfile', empId:currentUser.empId, newPin:document.getElementById('profNewPin').value, dob:document.getElementById('profDob').value }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
-  async function actLeave(reqId, role, decision) { const r = await apiCall({ action:'processLeave', reqId, role, decision }, 'सेव्ह होत आहे...'); alert(r.message); if (r.openWA && r.waText) window.open('https://wa.me/?text=' + encodeURIComponent(r.waText), '_blank'); initAfterLogin(true); }
-  async function actPerm(id, decision) { const r = await apiCall({ action:'processPhotoPerm', permId:id, decision }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
-  async function actEarly(id, decision) { const r = await apiCall({ action:'processEarlyOut', eId:id, decision }, 'सेव्ह होत आहे...'); alert(r.message); initAfterLogin(true); }
+  async function actLeave(reqId, role, decision) { event?.target?.closest('.appr-card')?.remove(); const r = await apiCall({ action:'processLeave', reqId, role, decision }); alert(r.message); if (r.openWA && r.waText) window.open('https://wa.me/?text=' + encodeURIComponent(r.waText), '_blank'); initAfterLogin(true); }
+  async function actPerm(id, decision) { event?.target?.closest('.appr-card')?.remove(); const r = await apiCall({ action:'processPhotoPerm', permId:id, decision }); alert(r.message); initAfterLogin(true); }
+  async function actEarly(id, decision) { event?.target?.closest('.appr-card')?.remove(); const r = await apiCall({ action:'processEarlyOut', eId:id, decision }); alert(r.message); initAfterLogin(true); }
 </script>
 </body>
 </html>
