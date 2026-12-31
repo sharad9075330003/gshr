@@ -161,6 +161,8 @@
     .login-wrap { max-width:370px; margin:34px auto; padding:0 14px; }
     .modal-overlay { position:fixed; inset:0; background:rgba(15,23,42,0.72); display:flex; align-items:center; justify-content:center; z-index:600; padding:14px; }
     .modal-box { background:#fff; border-radius:18px; max-width:440px; width:100%; padding:18px; position:relative; max-height:90vh; overflow-y:auto; }
+  .live-cam-video { width:100%; max-height:340px; border-radius:14px; background:#000; object-fit:cover; transform:scaleX(-1); }
+
   </style>
 </head>
 <body>
@@ -184,6 +186,17 @@
 </div>
 
 <!-- Modals -->
+  <div id="liveCamModal" class="modal-overlay hidden">
+  <div class="modal-box" style="text-align:center;" onclick="event.stopPropagation()">
+    <h3 style="margin:0 0 8px; color:#1e3a8a;">📸 Live Selfie Camera</h3>
+    <video id="liveCamVideo" class="live-cam-video" autoplay playsinline muted></video>
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button type="button" class="sec" style="flex:1;" onclick="closeLiveCam()">रद्द</button>
+      <button type="button" class="ok" style="flex:1;" onclick="captureLivePhoto()">📸 फोटो काढा</button>
+    </div>
+  </div>
+</div>
+
 <div id="imgModal" class="modal-overlay hidden" onclick="this.classList.add('hidden')">
   <div class="modal-box" style="text-align:center; padding:10px;" onclick="event.stopPropagation()">
     <button type="button" class="danger" style="position:absolute; top:10px; right:10px; min-height:30px; padding:4px 10px;" onclick="document.getElementById('imgModal').classList.add('hidden')">✕ Close</button>
@@ -1083,12 +1096,94 @@
     openCameraNow('OUT');
   }
   async function saveWoDecisionFromModal(dec) { document.getElementById('woDecisionModal').classList.add('hidden'); await submitWoWork(dec); openCameraNow('OUT'); }
-  function openCameraNow(type) { currentSelfieType = type; const d=new Date(); cameraClick={timeStr:`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,mins:d.getHours()*60+d.getMinutes()}; document.getElementById('selfieInput').click(); }
-  function onCameraFilePicked() { if (!document.getElementById('selfieInput').files.length) return; if (currentSelfieType==='OUT') document.getElementById('uploadOutBtn').classList.remove('hidden'); else { document.getElementById('uploadSelfieBtn').classList.remove('hidden'); document.getElementById('carBlameBox').classList.toggle('hidden', !(cameraClick && cameraClick.mins > 575)); } }
-  function openCheckoutBranchModal() { document.getElementById('checkoutBranchModal').classList.remove('hidden'); }
-  function toggleSplitBranchUI() { const v=document.querySelector('input[name="coShiftType"]:checked').value; document.getElementById('coSplitBox').classList.toggle('hidden',v!=='Split'); document.getElementById('coSingleBranch').classList.toggle('hidden',v==='Split'); }
-  function confirmCheckoutBranchAndUpload() { const st=document.querySelector('input[name="coShiftType"]:checked').value; const detail = st==='Single'?{shiftType:'Single',branch1:document.getElementById('coSingleBranch').value,branch2:'',detailText:document.getElementById('coSingleBranch').value}:{shiftType:'Split',branch1:document.getElementById('coBranch1').value,branch2:document.getElementById('coBranch2').value,detailText:`${document.getElementById('coBranch1').value} → ${document.getElementById('coBranch2').value}`}; document.getElementById('checkoutBranchModal').classList.add('hidden'); compressAndUploadSelfie('OUT', detail); }
-  async function compressAndUploadSelfie(type, wb=null) {
+  let liveStream = null, liveCapturedDataUrl = '';
+
+async function openCameraNow(type) {
+  currentSelfieType = type;
+  const d = new Date();
+  cameraClick = {
+    timeStr: `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,
+    mins: d.getHours() * 60 + d.getMinutes()
+  };
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert('तुमच्या ब्राउझरमध्ये Live Camera सपोर्ट नाही. कृपया Chrome वापरा.');
+    return;
+  }
+  try {
+    liveStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false
+    });
+    const vid = document.getElementById('liveCamVideo');
+    vid.srcObject = liveStream;
+    document.getElementById('liveCamModal').classList.remove('hidden');
+  } catch (err) {
+    alert('कॅमेरा परवानगी (Permission) द्या आणि पुन्हा प्रयत्न करा!');
+  }
+}
+
+function closeLiveCam() {
+  if (liveStream) {
+    liveStream.getTracks().forEach(t => t.stop());
+    liveStream = null;
+  }
+  document.getElementById('liveCamModal').classList.add('hidden');
+}
+
+function captureLivePhoto() {
+  const vid = document.getElementById('liveCamVideo');
+  const c = document.createElement('canvas');
+  const s = Math.min(1, 500 / (vid.videoWidth || 500));
+  c.width = (vid.videoWidth || 500) * s;
+  c.height = (vid.videoHeight || 500) * s;
+  const ctx = c.getContext('2d');
+  ctx.translate(c.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(vid, 0, 0, c.width, c.height);
+  liveCapturedDataUrl = c.toDataURL('image/jpeg', 0.45);
+  closeLiveCam();
+
+  if (currentSelfieType === 'OUT') {
+    document.getElementById('uploadOutBtn').classList.remove('hidden');
+  } else {
+    document.getElementById('uploadSelfieBtn').classList.remove('hidden');
+    document.getElementById('carBlameBox').classList.toggle('hidden', !(cameraClick && cameraClick.mins > 575));
+  }
+}
+
+async function compressAndUploadSelfie(type, wb = null) {
+  if (!liveCapturedDataUrl) return alert('कृपया आधी फोटो काढा!');
+  showLoader('GPS व सेल्फी अपलोड होत आहे...');
+  const gps = await getLiveGPS();
+  let dist = '', nearestBranch = currentUser.branch;
+  if (gps) {
+    const nb = findNearestBranch(gps.lat, gps.lng);
+    dist = nb.dist;
+    nearestBranch = nb.name;
+  }
+  const carBlame = (type === 'IN' ? (document.getElementById('carBlameSelect').value || 'None|None') : 'None|None').split('|');
+  const r = await apiCall({
+    action: 'uploadSelfie',
+    type,
+    empId: currentUser.empId,
+    name: currentUser.name,
+    branch: currentUser.branch,
+    clickTimeStr: cameraClick?.timeStr,
+    clickMins: cameraClick?.mins,
+    carBlameEmpId: carBlame[0],
+    carBlameName: carBlame[1],
+    gpsDist: dist,
+    nearestBranch,
+    workBranchDetail: wb,
+    base64Data: liveCapturedDataUrl
+  });
+  liveCapturedDataUrl = '';
+  hideLoader();
+  alert(r.message);
+  await initAfterLogin(true);
+  if (type === 'IN' && r.success) maybeShowFineReminderPopup();
+}
+
     const f=document.getElementById('selfieInput').files[0]; if(!f)return; showLoader('GPS व सेल्फी अपलोड होत आहे...');
     const gps = await getLiveGPS(); let dist = '', nearestBranch = currentUser.branch; if (gps) { const nb = findNearestBranch(gps.lat, gps.lng); dist = nb.dist; nearestBranch = nb.name; }
     const carBlame = (type==='IN'?(document.getElementById('carBlameSelect').value||'None|None'):'None|None').split('|');
