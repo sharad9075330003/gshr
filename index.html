@@ -1795,7 +1795,7 @@ const allCollapsed = Object.keys(grouped).concat(mgmt.length && activeBranchFilt
 
   async function saveTomorrowWoDecision(decision, continueCheckout) {
     const r = await apiCall({ action:'submitWeekOffWork', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, decision }, 'सेव्ह होत आहे...');
-    if (cache) cache.myWoDecisionTom = decision;
+  if (cache) setupStaffUI(cache);
     document.getElementById('woDecisionModal').classList.add('hidden');
     const st = document.getElementById('tomorrowWoStatus');
     if (st) st.innerText = decision === 'COMING' ? 'तुमचा निर्णय: कामावर येणार आहे (WO ला येणार)' : 'तुमचा निर्णय: Week Off घेणार आहे';
@@ -1841,7 +1841,8 @@ if (missedOutBtn) {
         todayWoCard.classList.add('hidden');
       }
     }
-    const blockForWeekOff = isMyWeekOffToday && !inDone && todayWoChoice !== 'COMING';
+    const blockForWeekOff = (isMyWeekOffToday && !inDone && todayWoChoice !== 'COMING') || (res.isMyWeekOffTom && res.myWoDecisionTom !== 'COMING');
+
 
 
     
