@@ -470,6 +470,16 @@
   </div>
 
   <div id="stTabLeave" class="hidden">
+        <!-- आगाऊ Week Off नियोजन -->
+    <div class="card" style="border:1.5px solid #0284c7; background:#f0f9ff;">
+      <h3 style="color:#0369a1; margin-bottom:6px;">पुढील Week Off ला येणार आहात का? (आगाऊ नोंद)</h3>
+      <small style="display:block; color:#334155; margin-bottom:8px;">पुढील येणाऱ्या कोणत्याही Week Off ला कामावर येणार असाल, तर आधीच कळवा म्हणजे सर्वांना दिसेल:</small>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <select id="advWoDate" style="flex:1;"></select>
+        <button type="button" class="ok" onclick="submitAdvanceWo('COMING')">येणार आहे</button>
+      </div>
+    </div>
+
     <div class="card">
       <h3>सुट्टीची विनंती</h3>
       <div id="leaveWarningBox" class="status-tile hidden"></div>
@@ -1794,6 +1804,31 @@ const allCollapsed = Object.keys(grouped).concat(mgmt.length && activeBranchFilt
   }
 
   async function saveTomorrowWoDecision(decision, continueCheckout) {
+      function populateNextWeekOffDropdown() {
+    const sel = document.getElementById('advWoDate');
+    if (!sel || !currentUser || !currentUser.weekOff) return;
+    const dt = new Date();
+    dt.setDate(dt.getDate() + 1);
+    let found = 0, html = '';
+    while (found < 4) {
+      if (dt.toLocaleDateString('en-US', { weekday: 'long' }) === currentUser.weekOff) {
+        const iso = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+        html += `<option value="${iso}">${fmtDateWithDay(iso)}</option>`;
+        found++;
+      }
+      dt.setDate(dt.getDate() + 1);
+    }
+    sel.innerHTML = html;
+  }
+
+  async function submitAdvanceWo(decision) {
+    const d = document.getElementById('advWoDate').value;
+    if (!d) return alert('कृपया Week Off ची तारीख निवडा!');
+    const r = await apiCall({ action:'submitWeekOffWork', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, decision, targetDate:d }, 'नोंद सेव्ह होत आहे...');
+    alert(r.message);
+    initAfterLogin(true);
+  }
+
     const r = await apiCall({ action:'submitWeekOffWork', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, decision }, 'सेव्ह होत आहे...');
   if (cache) setupStaffUI(cache);
     document.getElementById('woDecisionModal').classList.add('hidden');
@@ -2011,6 +2046,8 @@ if (missedOutBtn) {
     document.getElementById('staffRecentPhotos').innerHTML = pairHtml(isoDate,'आज') + pairHtml(yesterdayIso,'काल');
     const older = (res.allSelfies || []).filter(l => l.date < yesterdayIso);
     document.getElementById('staffOldPhotos').innerHTML = older.map(p => `<div class="photo-card"><img loading="lazy" src="${thumbUrl(p.url)}" onclick="openImgModal('${p.url}')"><div class="photo-meta">${fmtDate(p.date)}<br>${p.type==='IN'?'In':'Out'} ${fmtTime(p.time)}</div></div>`).join('') || 'जुने फोटो नाहीत.';
+        populateNextWeekOffDropdown();
+
     if (blockForWeekOff) {
       document.getElementById('selfieUploadBox').classList.add('hidden');
       document.getElementById('lateCard').classList.add('hidden');
