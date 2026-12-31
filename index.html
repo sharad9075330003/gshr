@@ -1825,9 +1825,10 @@ if (missedOutBtn) {
     const nowMins = hr * 60 + new Date().getMinutes();
     const hasApprovedPerm = res.todayPerm && res.todayPerm.status === 'Approved';
 
-    // आजचा Week Off आहे का ते तपासा
-    const todayDayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
-    const isMyWeekOffToday = String(currentUser.weekOff || '') === todayDayName;
+    // रात्री १२ नंतर तारीख बदलली की 'आजचा' Week Off अचूक चेक करा
+    const nowDt = new Date();
+    const todayDayName = nowDt.toLocaleDateString('en-US', { weekday: 'long' });
+    const isMyWeekOffToday = String(currentUser.weekOff || '').trim().toLowerCase() === todayDayName.toLowerCase();
     const todayWoChoice = localStorage.getItem(`gs_today_wo_${currentUser.empId}_${isoDate}`) || '';
     const todayWoCard = document.getElementById('todayWoAskCard');
 
@@ -1841,7 +1842,8 @@ if (missedOutBtn) {
         todayWoCard.classList.add('hidden');
       }
     }
-    const blockForWeekOff = (isMyWeekOffToday && !inDone && todayWoChoice !== 'COMING') || (res.isMyWeekOffTom && res.myWoDecisionTom !== 'COMING');
+    // आज Week Off असेल आणि 'COMING' निवडले नसेल तरच सेल्फी व उशीर होईल बंद करा
+    const blockForWeekOff = isMyWeekOffToday && !inDone && todayWoChoice !== 'COMING';
 
 
 
