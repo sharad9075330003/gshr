@@ -470,15 +470,11 @@
   </div>
 
   <div id="stTabLeave" class="hidden">
-        <!-- आगाऊ Week Off नियोजन -->
-        <!-- आगाऊ Week Off नियोजन (फक्त 2 बटणे) -->
+        <!-- आगाऊ Week Off नोंद (फक्त येणार असाल तरच कळवा) -->
     <div class="card" style="border:1.5px solid #0284c7; background:#f0f9ff;">
-      <h3 style="color:#0369a1; margin-bottom:6px;">पुढील Week Off बाबत नोंद</h3>
-      <small style="display:block; color:#334155; margin-bottom:8px;">पुढील Week Off ला येणार आहात की नाही ते खाली निवडा:</small>
-      <div style="display:flex; gap:8px;">
-        <button type="button" class="sec" style="flex:1;" onclick="submitAdvanceWo('OFF')">येणार नाही</button>
-        <button type="button" class="ok" style="flex:1;" onclick="submitAdvanceWo('COMING')">येणार आहे</button>
-      </div>
+      <h3 style="color:#0369a1; margin-bottom:6px;">पुढील Week Off ला कामावर येणार आहात का?</h3>
+      <small style="display:block; color:#334155; margin-bottom:10px;">Week Off घ्यायचा असेल तर काही करण्याची गरज नाही. फक्त <b>कामावर येणार असाल</b> तर खाली कळवा:</small>
+      <button type="button" class="ok" style="width:100%;" onclick="submitAdvanceWo('COMING')">हो, मी पुढील Week Off ला येणार आहे</button>
     </div>
 
 
