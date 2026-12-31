@@ -397,6 +397,17 @@
   <div id="stTabHome">
     <div id="lateStatusBadge" class="status-tile tile-pending hidden" style="font-weight:700;"></div>
 
+    <!-- आजचा Week Off Decision Card -->
+    <div id="todayWoAskCard" class="card hidden" style="border:2px solid #0284c7; background:#f0f9ff;">
+      <h3 style="color:#0369a1;">आज तुमचा Week Off आहे — तुम्ही आज कामावर येणार आहात का?</h3>
+      <div id="todayWoAskStatus" style="font-size:12px; font-weight:700; color:#0284c7; margin-bottom:8px;">कृपया आधी निर्णय निवडा.</div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="sec" style="flex:1;" onclick="setTodayWoChoice('OFF')">नाही (Week Off)</button>
+        <button type="button" class="ok" style="flex:1;" onclick="setTodayWoChoice('COMING')">हो, येणार आहे</button>
+      </div>
+    </div>
+
+    
     <!-- Point 11: Tomorrow Week Off Planning Card -->
     <div id="tomorrowWoCard" class="card hidden" style="border:2px solid #f59e0b; background:#fffbeb;">
       <h3 style="color:#92400e;">उद्या तुमचा Week Off आहे — तुम्ही उद्या काय करणार?</h3>
@@ -1776,6 +1787,12 @@
     } else alert(r.message);
   }
 
+  function setTodayWoChoice(choice) {
+    localStorage.setItem(`gs_today_wo_${currentUser.empId}_${isoDate}`, choice);
+    if (cache) setupStaffUI(cache);
+  }
+
+  
   function setupStaffUI(res) {
     renderBranchNotices(res.notices);
     const inDone = res.todaySelfie && res.todaySelfie.uploaded;
@@ -1791,6 +1808,26 @@ if (missedOutBtn) {
     const nowMins = hr * 60 + new Date().getMinutes();
     const hasApprovedPerm = res.todayPerm && res.todayPerm.status === 'Approved';
 
+    // आजचा Week Off आहे का ते तपासा
+    const todayDayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+    const isMyWeekOffToday = String(currentUser.weekOff || '') === todayDayName;
+    const todayWoChoice = localStorage.getItem(`gs_today_wo_${currentUser.empId}_${isoDate}`) || '';
+    const todayWoCard = document.getElementById('todayWoAskCard');
+
+    if (todayWoCard) {
+      if (isMyWeekOffToday && !inDone) {
+        todayWoCard.classList.remove('hidden');
+        document.getElementById('todayWoAskStatus').innerText =
+          todayWoChoice === 'COMING' ? 'तुमचा निर्णय: हो, कामावर येणार आहे.' :
+          (todayWoChoice === 'OFF' ? 'तुमचा निर्णय: नाही (आज Week Off).' : 'कृपया आधी निर्णय निवडा.');
+      } else {
+        todayWoCard.classList.add('hidden');
+      }
+    }
+    const blockForWeekOff = isMyWeekOffToday && !inDone && todayWoChoice !== 'COMING';
+
+
+    
     // Point 11: Tomorrow Week Off planning card
     const twoCard = document.getElementById('tomorrowWoCard');
     if (res.isMyWeekOffTom) {
@@ -1954,7 +1991,13 @@ if (missedOutBtn) {
     document.getElementById('staffRecentPhotos').innerHTML = pairHtml(isoDate,'आज') + pairHtml(yesterdayIso,'काल');
     const older = (res.allSelfies || []).filter(l => l.date < yesterdayIso);
     document.getElementById('staffOldPhotos').innerHTML = older.map(p => `<div class="photo-card"><img loading="lazy" src="${thumbUrl(p.url)}" onclick="openImgModal('${p.url}')"><div class="photo-meta">${fmtDate(p.date)}<br>${p.type==='IN'?'In':'Out'} ${fmtTime(p.time)}</div></div>`).join('') || 'जुने फोटो नाहीत.';
-  }
+    if (blockForWeekOff) {
+      document.getElementById('selfieUploadBox').classList.add('hidden');
+      document.getElementById('lateCard').classList.add('hidden');
+      document.getElementById('missedPhotoBox').classList.add('hidden');
+    }
+
+  }  
 
   async function staffCancelFutureLeave(reqId, fDate) {
     if (!confirm(`दि. ${fmtDate(fDate)} ची मंजूर सुट्टी Cancel करायची का?`)) return;
