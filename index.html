@@ -1491,7 +1491,8 @@
    const collapsedBranches = {};
 
   function toggleBranchBoard(elId, key, hdrEl) {
-    collapsedBranches[key] = !collapsedBranches[key];
+    collapsedBranches[key] = (collapsedBranches[key] !== false) ? false : true;
+
     const body = document.getElementById(`bb_${elId}_${key.replace(/\s+/g,'_')}`);
     const arrow = hdrEl.querySelector('.br-toggle-arrow');
     if (body) body.classList.toggle('hidden', collapsedBranches[key]);
@@ -1528,7 +1529,8 @@
     let html = Object.keys(grouped).map(br => {
       const list = grouped[br];
       const comingCount = list.filter(isPresentCount).length;
-      const isCol = !!collapsedBranches[br];
+      const isCol = collapsedBranches[br] !== false;
+
       const safeId = `bb_${elId}_${br.replace(/\s+/g,'_')}`;
       return `
         <div class="board-branch-card">
@@ -1547,7 +1549,8 @@
 
     if (mgmt.length && activeBranchFilter === 'All') {
       const mComing = mgmt.filter(isPresentCount).length;
-      const isCol = !!collapsedBranches['MANAGEMENT'];
+      const isCol = collapsedBranches['MANAGEMENT'] !== false;
+
       const safeId = `bb_${elId}_MANAGEMENT`;
       html += `
         <div class="board-branch-card">
