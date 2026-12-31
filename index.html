@@ -1488,6 +1488,16 @@
     }
   }
 
+   const collapsedBranches = {};
+
+  function toggleBranchBoard(elId, key, hdrEl) {
+    collapsedBranches[key] = !collapsedBranches[key];
+    const body = document.getElementById(`bb_${elId}_${key.replace(/\s+/g,'_')}`);
+    const arrow = hdrEl.querySelector('.br-toggle-arrow');
+    if (body) body.classList.toggle('hidden', collapsedBranches[key]);
+    if (arrow) arrow.innerText = collapsedBranches[key] ? '▼' : '▲';
+  }
+
   function renderBoard(elId, board) {
     const filtered = (board || []).filter(b => activeBranchFilter === 'All' || b.branch === activeBranchFilter);
     const mgmt = filtered.filter(b => b.isManagement);
@@ -1518,16 +1528,43 @@
     let html = Object.keys(grouped).map(br => {
       const list = grouped[br];
       const comingCount = list.filter(isPresentCount).length;
-      return `<div class="board-branch-card"><div class="board-branch-hdr"><span>${br.toUpperCase()}</span><span>${comingCount}/${list.length} Staff</span></div>${buildTable(list)}</div>`;
+      const isCol = !!collapsedBranches[br];
+      const safeId = `bb_${elId}_${br.replace(/\s+/g,'_')}`;
+      return `
+        <div class="board-branch-card">
+          <div class="board-branch-hdr" style="cursor:pointer;" onclick="toggleBranchBoard('${elId}','${br}',this)">
+            <span>${br.toUpperCase()}</span>
+            <span style="display:flex;align-items:center;gap:8px;">
+              <span>${comingCount}/${list.length} Staff</span>
+              <span class="br-toggle-arrow" style="font-size:11px;opacity:0.9;">${isCol ? '▼' : '▲'}</span>
+            </span>
+          </div>
+          <div id="${safeId}" class="${isCol ? 'hidden' : ''}">
+            ${buildTable(list)}
+          </div>
+        </div>`;
     }).join('');
 
     if (mgmt.length && activeBranchFilter === 'All') {
       const mComing = mgmt.filter(isPresentCount).length;
-      html += `<div class="board-branch-card"><div class="board-branch-hdr" style="background:#475569;"><span>MANAGEMENT</span><span>${mComing}/${mgmt.length}</span></div>${buildTable(mgmt)}</div>`;
+      const isCol = !!collapsedBranches['MANAGEMENT'];
+      const safeId = `bb_${elId}_MANAGEMENT`;
+      html += `
+        <div class="board-branch-card">
+          <div class="board-branch-hdr" style="background:#475569;cursor:pointer;" onclick="toggleBranchBoard('${elId}','MANAGEMENT',this)">
+            <span>MANAGEMENT</span>
+            <span style="display:flex;align-items:center;gap:8px;">
+              <span>${mComing}/${mgmt.length}</span>
+              <span class="br-toggle-arrow" style="font-size:11px;opacity:0.9;">${isCol ? '▼' : '▲'}</span>
+            </span>
+          </div>
+          <div id="${safeId}" class="${isCol ? 'hidden' : ''}">
+            ${buildTable(mgmt)}
+          </div>
+        </div>`;
     }
     document.getElementById(elId).innerHTML = html || '<div class="card">डेटा नाही.</div>';
   }
-
   // Point 2 & 14: Color Coding for Check-in Photos (Green=On Time, Red=Late+Fine, Purple=Late+Intimation)
   function getPhotoColorClass(p) {
     if (!p) return '';
