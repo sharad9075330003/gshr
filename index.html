@@ -1500,6 +1500,15 @@
   }
 
    const collapsedBranches = {};
+    function toggleAllBranches(elId, expand) {
+    if (!cache || !cache.dailyBoard) return;
+    const keys = new Set(['MANAGEMENT']);
+    (cache.dailyBoard || []).forEach(b => {
+      if (!b.isManagement) keys.add(String(b.branch || 'Other').trim());
+    });
+    keys.forEach(k => { collapsedBranches[k] = !expand; });
+    renderBoard(elId, cache.dailyBoard);
+  }
 
   function toggleBranchBoard(elId, key, hdrEl) {
     collapsedBranches[key] = (collapsedBranches[key] !== false) ? false : true;
@@ -1577,7 +1586,15 @@
           </div>
         </div>`;
     }
-    document.getElementById(elId).innerHTML = html || '<div class="card">डेटा नाही.</div>';
+const allCollapsed = Object.keys(grouped).concat(mgmt.length && activeBranchFilter === 'All' ? ['MANAGEMENT'] : [])
+      .every(k => collapsedBranches[k] !== false);
+    const barHtml = html ? `
+      <div style="display:flex; justify-content:flex-end; gap:6px; margin-bottom:8px;">
+        <button type="button" class="${allCollapsed ? 'ok' : 'sec'}" style="min-height:30px; padding:4px 12px; font-size:11.5px; box-shadow:none;" onclick="toggleAllBranches('${elId}', ${allCollapsed})">
+          ${allCollapsed ? '▼ Expand All' : '▲ Minimise All'}
+        </button>
+      </div>` : '';
+    document.getElementById(elId).innerHTML = html ? (barHtml + html) : '<div class="card">डेटा नाही.</div>';
   }
   // Point 2 & 14: Color Coding for Check-in Photos (Green=On Time, Red=Late+Fine, Purple=Late+Intimation)
   function getPhotoColorClass(p) {
