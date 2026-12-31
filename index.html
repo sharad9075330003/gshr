@@ -471,14 +471,16 @@
 
   <div id="stTabLeave" class="hidden">
         <!-- आगाऊ Week Off नियोजन -->
+        <!-- आगाऊ Week Off नियोजन (फक्त 2 बटणे) -->
     <div class="card" style="border:1.5px solid #0284c7; background:#f0f9ff;">
-      <h3 style="color:#0369a1; margin-bottom:6px;">पुढील Week Off ला येणार आहात का? </h3>
-      <small style="display:block; color:#334155; margin-bottom:8px;">पुढील येणाऱ्या कोणत्याही Week Off ला कामावर येणार असाल, तर आधीच कळवा म्हणजे सर्वांना दिसेल:</small>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <select id="advWoDate" style="flex:1;"></select>
-        <button type="button" class="ok" onclick="submitAdvanceWo('COMING')">येणार आहे</button>
+      <h3 style="color:#0369a1; margin-bottom:6px;">पुढील Week Off बाबत आगाऊ नोंद</h3>
+      <small style="display:block; color:#334155; margin-bottom:8px;">पुढील Week Off ला येणार आहात की नाही ते खाली निवडा:</small>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="sec" style="flex:1;" onclick="submitAdvanceWo('OFF')">येणार नाही</button>
+        <button type="button" class="ok" style="flex:1;" onclick="submitAdvanceWo('COMING')">येणार आहे</button>
       </div>
     </div>
+
 
     <div class="card">
       <h3>सुट्टीची विनंती</h3>
@@ -1821,10 +1823,8 @@ const allCollapsed = Object.keys(grouped).concat(mgmt.length && activeBranchFilt
     sel.innerHTML = html;
   }
 
-  async function submitAdvanceWo(decision) {
-    const d = document.getElementById('advWoDate').value;
-    if (!d) return alert('कृपया Week Off ची तारीख निवडा!');
-    const r = await apiCall({ action:'submitWeekOffWork', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, decision, targetDate:d }, 'नोंद सेव्ह होत आहे...');
+    async function submitAdvanceWo(decision) {
+    const r = await apiCall({ action:'submitWeekOffWork', empId:currentUser.empId, name:currentUser.name, branch:currentUser.branch, decision }, 'नोंद सेव्ह होत आहे...');
     alert(r.message);
     initAfterLogin(true);
   }
@@ -1883,15 +1883,9 @@ if (missedOutBtn) {
 
 
     
-    // Point 11: Tomorrow Week Off planning card
+     // Point 11: डॅशबोर्डवर न दाखवता फक्त रात्री Check-out क्लिकवरच Pop-up दाखवा
     const twoCard = document.getElementById('tomorrowWoCard');
-    if (res.isMyWeekOffTom) {
-      twoCard.classList.remove('hidden');
-      document.getElementById('tomorrowWoStatus').innerText = res.myWoDecisionTom === 'COMING'
-        ? 'तुमचा निर्णय: कामावर येणार आहे (WO ला येणार)'
-        : (res.myWoDecisionTom === 'OFF' ? 'तुमचा निर्णय: Week Off घेणार आहे' : 'अजून निर्णय घेतलेला नाही.');
-    } else twoCard.classList.add('hidden');
-
+    if (twoCard) twoCard.classList.add('hidden');
     if (res.myLateToday || res.myLateTom) {
       document.getElementById('lateStatusBadge').classList.remove('hidden');
       document.getElementById('lateStatusBadge').innerText = `⏰ तुम्ही ${res.myLateTom ? 'उद्या' : 'आज'} उशीर होईल असे सांगितले आहे.`;
