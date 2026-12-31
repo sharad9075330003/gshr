@@ -208,6 +208,8 @@
   <button class="drawer-item" onclick="closeDrawer(); goReportShortcut();"><span>📊</span> रिपोर्ट्स व Analytics</button>
   <button class="drawer-item hidden" id="drBtnStaffGriev" onclick="closeDrawer(); showStaffTab('stTabGriev', null);"><span>💬</span> तक्रार (Grievance)</button>
   <button class="drawer-item hidden" id="drBtnStaffProfile" onclick="closeDrawer(); showStaffTab('stTabProfile', null);"><span>👤</span> माझे प्रोफाइल</button>
+  <button class="drawer-item hidden" id="drBtnStaffMissedOut" onclick="closeDrawer(); openMissedCheckoutModal();"><span>🌙</span> चेक-आउट विसरला?</button>
+
   <button class="drawer-item hidden" id="drBtnFinePay" onclick="closeDrawer(); goFineTabShortcut();"><span>💰</span> जमा दंड (Tally & Ledger)</button>
   <button class="drawer-item" onclick="closeDrawer(); initAfterLogin(true);"><span>🔄</span> डेटा रिफ्रेश करा</button>
   <div class="drawer-section" style="margin-top:auto;">अकाउंट</div>
@@ -1738,6 +1740,13 @@
     renderBranchNotices(res.notices);
     const inDone = res.todaySelfie && res.todaySelfie.uploaded;
     const outDone = res.todayCheckout && res.todayCheckout.uploaded;
+    // चेक-आउट विसरला: रात्री 9:00 ते 11:00 (1260 ते 1380 मिनिटे) फक्त Check-in झाले असेल पण Check-out नसेल तर
+const missedOutBtn = document.getElementById('drBtnStaffMissedOut');
+if (missedOutBtn) {
+  const showMissedOut = inDone && !outDone && nowMins >= 1260 && nowMins <= 1380;
+  missedOutBtn.classList.toggle('hidden', !showMissedOut);
+}
+
     const hr = new Date().getHours();
     const nowMins = hr * 60 + new Date().getMinutes();
     const hasApprovedPerm = res.todayPerm && res.todayPerm.status === 'Approved';
@@ -1784,7 +1793,7 @@
       document.getElementById('selfieUploadBox').classList.remove('hidden');
       const checkInBtn = document.getElementById('btnCheckInSelfie');
       const missedBox = document.getElementById('missedPhotoBox');
-      if (nowMins >= 570) missedBox.classList.remove('hidden'); else missedBox.classList.add('hidden');
+      if (nowMins >= 660) missedBox.classList.remove('hidden'); else missedBox.classList.add('hidden');
       if (nowMins >= 840 && !hasApprovedPerm) { if (checkInBtn) checkInBtn.classList.add('hidden'); }
       else { if (checkInBtn) checkInBtn.classList.remove('hidden'); }
       document.getElementById('myPermStatusBox').innerText = res.todayPerm ? `फोटो परमिशन स्टेटस: ${res.todayPerm.status} (Witness: ${res.todayPerm.witnessName} - ${res.todayPerm.witnessReply})` : '';
